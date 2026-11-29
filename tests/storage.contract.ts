@@ -16,6 +16,10 @@ try {
   await tx.unsafe(await readFile('tests/support/storage-contract.sql','utf8'));
   const setup=(await readFile('docs/sql/supabase-storage-setup.sql','utf8')).replace(/^begin;$/m,'').replace(/^commit;$/m,'');
   await tx.unsafe(setup);await tx.unsafe(setup);
+  await t.test('SQL Editor read-only verification returns all true',async()=>{
+   const [report]=await tx.unsafe(await readFile('docs/sql/verify-supabase-storage.sql','utf8'));
+   assert.ok(report);for(const [key,value] of Object.entries(report))assert.equal(value,true,key);
+  });
   const u=randomUUID(),v=randomUUID(),a=randomUUID(),b=randomUUID(),p=randomUUID(),q=randomUUID(),r=randomUUID(),s=randomUUID(),key=randomUUID(),keyB=randomUUID();
   await tx`insert into adminpoint.profiles(id,display_name) values(${u},'Storage A'),(${v},'Storage B')`;
   await tx`insert into adminpoint.organizations(id,name) values(${a},'A'),(${b},'B')`;
