@@ -10,3 +10,10 @@ Nijedna produkcija ni DNS nisu promijenjeni. Objava traži testove, sigurnosnu p
 
 ## Faza 2
 Prije tenant API uporabe postaviti zaseban razvojni Supabase URL/publishable ključ, PostgreSQL vezu i CENTRAL_APP_HOSTS u sigurne postavke okruženja. Već kreirani Supabase projekt nije automatski dostupan ovom cloud procesu niti je sinkroniziran s Vercelovim varijablama. Provjerena je samo lokalna PostgreSQL instanca. Ne primjenjivati migracije na produkciju prije backupa i pregleda. Operatorski CLI koristi privilegiranu migracijsku vezu; aplikacija treba zaseban ograničeni login član adminpoint_user. Za razvoj Supabasea odabrati odgovarajući pooler/direct connection i TLS; prepare:false podržava transaction pooler.
+
+## Supabase SQL Editor (kada cloud ne može otvoriti PostgreSQL TCP vezu)
+`npm run db:export-sql` generira `docs/sql/supabase-setup.sql` iz nepromijenjenih migracija, uključujući iste SHA-256 kontrolne zbrojeve kao CLI migrator. U zasebnom razvojnom Supabase projektu otvoriti SQL Editor → New query, odabrati postgres operatorsku ulogu i pokrenuti cijelu datoteku (ne samo označeni dio). Provjeriti završni popis od tri migracije. Nema tajni u SQL datoteci.
+
+Skripta koristi jednu transakciju i isti advisory lock; postojeće migracije istog checksuma preskače, promijenjene odbija. Zaustavlja se ako pronađe adminpoint shemu bez migracijske evidencije ili nesigurnu postojeću adminpoint_user ulogu. Ne briše tablice drugih aplikacija. Za postojeću instalaciju prethodno napraviti backup. Ne izvršavati kao anon/authenticated uloga niti na projektu druge aplikacije.
+
+Lokalno je provjereno prvo i ponovljeno izvršavanje izvoza na zasebnoj PostgreSQL 17 bazi te tenant sigurnosni suite na tako instaliranoj bazi. Izvršavanje na stvarnom Supabase projektu korisnik tek treba potvrditi; SQL Editor ne mijenja cloud TCP dostupnost. Tri uspješne migracije nisu dokaz dovršene Auth/Storage integracije.

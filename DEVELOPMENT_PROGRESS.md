@@ -44,3 +44,6 @@ Ažurirano: 29.11.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md.
 - Migracije na stvarni Supabase: nisu izvršene. Produkcijska objava ove promjene nije izvršena.
 
 Faza 2 nije završena. Ne prelaziti u fazu 3 dok ne budu dovršeni privatna pohrana i preostale odgovarajuće provjere. Faze 3–12 i njihovi poslovni moduli nisu započeti. FormaPoint i SkoleHR nisu dirani.
+
+## Priprema za Supabase SQL Editor
+Dodan i lokalno testiran izvoz `docs/sql/supabase-setup.sql` i generator `npm run db:export-sql`. Prvo i ponovljeno izvršavanje na zasebnoj PostgreSQL bazi prošli su; tenant testovi izvršeni na instalaciji nastaloj iz te datoteke. Stvarno Supabase izvršavanje nije potvrđeno. HTTPS Auth settings provjera prethodno je vratila 200; izravni PostgreSQL TCP pristup cloud okruženja ostaje nedostupan. Time faza 2 nije završena.

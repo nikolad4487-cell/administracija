@@ -15,7 +15,8 @@
     "test:smoke": "node scripts/smoke.mjs",
     "test:db": "tsx --test tests/*.integration.ts",
     "domains": "node --env-file-if-exists=.env.local --import tsx scripts/domains.ts",
-    "project:bootstrap": "node --env-file-if-exists=.env.local --import tsx scripts/bootstrap-project.ts"
+    "project:bootstrap": "node --env-file-if-exists=.env.local --import tsx scripts/bootstrap-project.ts",
+    "db:export-sql": "node scripts/export-supabase-sql.mjs"
   },
   "dependencies": {
     "lucide-react": "1.84.0",
