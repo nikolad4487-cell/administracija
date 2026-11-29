@@ -5,7 +5,7 @@ Ažurirano: 29.11.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md.
 | Faza | Opis | Status |
 |---|---|---|
 | 1 | Kreiranje novog projekta | testirano (temelji) |
-| 2 | Centralizirana arhitektura i baza podataka | nije započeto |
+| 2 | Centralizirana arhitektura i baza podataka | u izradi |
 | 3 | Autentifikacija i korisničko sučelje | nije započeto |
 | 4 | Superadministracija i modularni sustav | nije započeto |
 | 5 | CRM i poslovna administracija | nije započeto |
@@ -30,7 +30,17 @@ Ažurirano: 29.11.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md.
 - Početni pregled inspiracija: implementirano; detaljna službena dokumentacija nije dostupna na mreži, analiza prije poslovnih faza ostaje otvorena.
 - Produkcijska objava, Supabase projekt i obnova nove cloud instance: nije započeto; ništa nije objavljeno niti kupljeno.
 
-## Granica sljedeće faze
-Faza 2 još nije implementirana. Potrebni su stvarni testovi izolacije s dvije organizacije, članstva, RBAC, verificirane domene i privatna pohrana. Baza faze 1 sadrži isključivo infrastrukturu. Ne tvrditi da je aplikacija spremna za poslovne podatke.
+## Faza 2 — stvarni status
+- Organizacije/projekti, vlastiti branding/lokalizacija, standalone/adapter način: implementirano; baza testirana.
+- Profili, članstva, uloge, ovlasti, moduli/aktivacije, postavke, integracijski metapodaci, obavijesti, audit, sigurnosni događaji, automatizacijske definicije: implementirano kao temeljna struktura. Nema izvršavanja integracija/automatizacija.
+- RLS/poslužiteljski tenant kontekst i složeni FK-ovi: testirano na dvije sintetičke organizacije i tri projekta.
+- Stvarni PostgreSQL sigurnosni suite: 16 pojedinačnih provjera + roditeljski test prošli (runner 17/17). Sintetički podaci vraćeni rollbackom.
+- Jedinični testovi: 6/6 prošlo; build/TypeScript prošli; HTTP smoke i odbijanje anonimnih/krivotvorenih projektnih zahtjeva prošli.
+- Domene: operatorsko dodavanje/status/deaktivacija i stvarni DNS TXT verifier implementirani; normalizacija i TXT usporedba testirane; aktivacija na stvarnoj korisničkoj domeni nije testirana. DNS nije mijenjan.
+- Login branding: samo metapodaci; prikaz prijave i cross-domain host-only sesije nisu započeti (faza 3). Nijedan cookie se ne dijeli između nepovezanih domena.
+- Dokumentni metapodaci: RLS i aktivacija modula testirani; privatni Storage, potpisani download i upload još nisu implementirani.
+- Kontrolirani projekt bootstrap CLI: implementirano i izvršeno na sintetičkoj testnoj bazi; domain add/status/deactivate također izvršeni; nije javna registracija ni platform superadmin.
+- Supabase pozitivni API/Auth/Storage tok: blokiran za provjeru dok razvojni projekt nije sigurno konfiguriran u cloud procesu. DATABASE_URL, Supabase URL/publishable key i CENTRAL_APP_HOSTS trenutačno nisu postavljeni; .env.local ne postoji. Lokalna PostgreSQL testna baza radi. Postavke u Vercelu ne prenose se ovamo.
+- Migracije na stvarni Supabase: nisu izvršene. Produkcijska objava ove promjene nije izvršena.
 
-Svaka pojedinačna funkcionalnost iz faza 2–12 i modula 1–30 navedenih u docs/REQUIREMENTS.md ima status **nije započeto**. Nema aktivnih integracija ili administratorskog računa. Za napredak dalje obavezni su odvojeni fazni commitovi i sigurnosna regresija.
+Faza 2 nije završena. Ne prelaziti u fazu 3 dok ne budu dovršeni privatna pohrana i preostale odgovarajuće provjere. Faze 3–12 i njihovi poslovni moduli nisu započeti. FormaPoint i SkoleHR nisu dirani.

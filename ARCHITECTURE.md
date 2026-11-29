@@ -12,3 +12,6 @@ Plan: organizacija → projekt → poslovni zapis. Poslužitelj provjerava sesij
 
 Nema izvođenja e-pošte ni trajnih poslova u web procesu. Budući worker je zaseban proces s redom poslova, idempotencijom i ograničenim ovlastima.
 Shadcn/ui, Recharts, TanStack Table i React Hook Form dodaju se kada ih faza zahtijeva; nisu predstavljeni kao već implementirani.
+
+## Trenutni tenant pristup
+`GET /api/v1/projects` provjerava Bearer token prema konfiguriranom Supabase Auth endpointu, a zatim radi RLS upit pod adminpoint_user ulogom. Ne prima user_id ni org_id od klijenta. Host filtering vidi docs/DOMAINS.md. Nema javnog provisioning API-ja. `project:bootstrap` je privilegirani CLI za stvaranje nove organizacije, projekta i članstva već poznatog Supabase korisnika; ne stvara Auth račun ni platformskog superadministratora. Ponovno izvršavanje kreira novu organizaciju, ne raditi ga kao instalacijski seed.

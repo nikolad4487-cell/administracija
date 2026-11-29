@@ -1,0 +1,125 @@
+-- Phase 2: private multi-tenant core. Never expose this schema via PostgREST.
+create schema adminpoint;
+revoke all on schema adminpoint from public;
+do $$ begin
+ if not exists(select 1 from pg_roles where rolname='adminpoint_user') then
+ create role adminpoint_user nologin nosuperuser nobypassrls;
+ end if;
+end $$;
+grant usage on schema adminpoint to adminpoint_user;
+create table adminpoint.profiles(id uuid primary key, display_name text not null, blocked boolean not null default false);
+create table adminpoint.organizations(id uuid primary key default gen_random_uuid(), name text not null check(length(name) between 1 and 200));
+create table adminpoint.projects(
+ id uuid primary key default gen_random_uuid(), organization_id uuid not null references adminpoint.organizations,
+ name text not null, description text not null default '', business_type text not null default 'general',
+ mode text not null default 'standalone' check(mode in ('standalone','adapter')),
+ status text not null default 'active' check(status in ('active','inactive','archived')),
+ logo_path text, colors jsonb not null default '{}', login_branding jsonb not null default '{}',
+ currency text not null default 'EUR', language text not null default 'hr', timezone text not null default 'Europe/Zagreb',
+ unique(organization_id,id)
+);
+create table adminpoint.roles(id uuid primary key default gen_random_uuid(), organization_id uuid not null, project_id uuid not null, name text not null,
+ unique(organization_id,project_id,id), unique(project_id,name), foreign key(organization_id,project_id) references adminpoint.projects(organization_id,id));
+create table adminpoint.permissions(code text primary key);
+insert into adminpoint.permissions values ('project.read'),('project.manage'),('settings.read'),('settings.write'),('documents.read'),('documents.write'),('audit.read');
+create table adminpoint.role_permissions(organization_id uuid not null, project_id uuid not null, role_id uuid not null, permission text not null references adminpoint.permissions,
+ primary key(role_id,permission), foreign key(organization_id,project_id,role_id) references adminpoint.roles(organization_id,project_id,id));
+create table adminpoint.memberships(organization_id uuid not null, project_id uuid not null, user_id uuid not null references adminpoint.profiles, role_id uuid not null, active boolean not null default true,
+ primary key(project_id,user_id), foreign key(organization_id,project_id,role_id) references adminpoint.roles(organization_id,project_id,id));
+create table adminpoint.modules(code text primary key, name text not null, version text not null default '0.1.0');
+create table adminpoint.enabled_modules(organization_id uuid not null, project_id uuid not null, module_code text not null references adminpoint.modules, enabled boolean not null default false,
+ primary key(project_id,module_code),foreign key(organization_id,project_id) references adminpoint.projects(organization_id,id));
+create table adminpoint.domains(id uuid primary key default gen_random_uuid(), organization_id uuid not null, project_id uuid not null,
+ hostname text not null unique check(hostname=lower(hostname) and hostname !~ '[/@: ]'), verification_token text not null default replace(gen_random_uuid()::text || gen_random_uuid()::text,'-',''),
+ verified_at timestamptz, active boolean not null default false, check(not active or verified_at is not null),
+ foreign key(organization_id,project_id) references adminpoint.projects(organization_id,id));
+create table adminpoint.settings(id uuid primary key default gen_random_uuid(), organization_id uuid not null, project_id uuid not null, key text not null, value jsonb not null default '{}', foreign key(organization_id,project_id) references adminpoint.projects(organization_id,id));
+create table adminpoint.integrations(id uuid primary key default gen_random_uuid(), organization_id uuid not null, project_id uuid not null, adapter text not null, enabled boolean not null default false, configuration jsonb not null default '{}', foreign key(organization_id,project_id) references adminpoint.projects(organization_id,id));
+create table adminpoint.notifications(id uuid primary key default gen_random_uuid(), organization_id uuid not null, project_id uuid not null, recipient_id uuid not null references adminpoint.profiles, message text not null, read_at timestamptz, foreign key(organization_id,project_id) references adminpoint.projects(organization_id,id));
+create table adminpoint.audit_logs(id uuid primary key default gen_random_uuid(), organization_id uuid not null, project_id uuid not null, actor_id uuid references adminpoint.profiles, action text not null, created_at timestamptz not null default now(), foreign key(organization_id,project_id) references adminpoint.projects(organization_id,id));
+create table adminpoint.security_events(id uuid primary key default gen_random_uuid(), organization_id uuid not null, project_id uuid not null, event text not null, created_at timestamptz not null default now(), foreign key(organization_id,project_id) references adminpoint.projects(organization_id,id));
+create table adminpoint.automations(id uuid primary key default gen_random_uuid(), organization_id uuid not null, project_id uuid not null, name text not null, enabled boolean not null default false, definition jsonb not null default '{}', foreign key(organization_id,project_id) references adminpoint.projects(organization_id,id));
+create table adminpoint.documents(id uuid primary key default gen_random_uuid(), organization_id uuid not null, project_id uuid not null, storage_key uuid not null default gen_random_uuid() unique, filename text not null, mime_type text not null, size_bytes bigint not null check(size_bytes between 1 and 10485760), foreign key(organization_id,project_id) references adminpoint.projects(organization_id,id));
+create function adminpoint.actor() returns uuid language sql stable as $$ select nullif(current_setting('adminpoint.user_id',true),'')::uuid $$;
+create function adminpoint.allowed(org uuid, project uuid, perm text) returns boolean language sql stable security definer set search_path = pg_catalog, adminpoint as $$
+ select exists(select 1 from adminpoint.memberships m
+ join adminpoint.profiles u on u.id=m.user_id
+ join adminpoint.projects p on p.id=m.project_id and p.organization_id=m.organization_id
+ join adminpoint.role_permissions rp on rp.role_id=m.role_id and rp.project_id=m.project_id and rp.organization_id=m.organization_id
+ where m.user_id=adminpoint.actor() and not u.blocked and m.active and p.status='active'
+ and m.organization_id=org and m.project_id=project and rp.permission=perm)
+$$;
+revoke all on function adminpoint.allowed(uuid,uuid,text) from public;
+grant execute on function adminpoint.allowed(uuid,uuid,text) to adminpoint_user;
+alter table adminpoint.profiles enable row level security;
+grant select on adminpoint.profiles to adminpoint_user;
+alter table adminpoint.organizations enable row level security;
+grant select on adminpoint.organizations to adminpoint_user;
+alter table adminpoint.projects enable row level security;
+grant select on adminpoint.projects to adminpoint_user;
+alter table adminpoint.roles enable row level security;
+grant select on adminpoint.roles to adminpoint_user;
+alter table adminpoint.permissions enable row level security;
+grant select on adminpoint.permissions to adminpoint_user;
+alter table adminpoint.role_permissions enable row level security;
+grant select on adminpoint.role_permissions to adminpoint_user;
+alter table adminpoint.memberships enable row level security;
+grant select on adminpoint.memberships to adminpoint_user;
+alter table adminpoint.modules enable row level security;
+grant select on adminpoint.modules to adminpoint_user;
+alter table adminpoint.enabled_modules enable row level security;
+grant select on adminpoint.enabled_modules to adminpoint_user;
+alter table adminpoint.domains enable row level security;
+grant select on adminpoint.domains to adminpoint_user;
+alter table adminpoint.settings enable row level security;
+grant select on adminpoint.settings to adminpoint_user;
+alter table adminpoint.integrations enable row level security;
+grant select on adminpoint.integrations to adminpoint_user;
+alter table adminpoint.notifications enable row level security;
+grant select on adminpoint.notifications to adminpoint_user;
+alter table adminpoint.audit_logs enable row level security;
+grant select on adminpoint.audit_logs to adminpoint_user;
+alter table adminpoint.security_events enable row level security;
+grant select on adminpoint.security_events to adminpoint_user;
+alter table adminpoint.automations enable row level security;
+grant select on adminpoint.automations to adminpoint_user;
+alter table adminpoint.documents enable row level security;
+grant select on adminpoint.documents to adminpoint_user;
+create policy self on adminpoint.profiles for select to adminpoint_user using(id=adminpoint.actor() and not blocked);
+create policy visible on adminpoint.organizations for select to adminpoint_user using(exists(select 1 from adminpoint.projects p where p.organization_id=organizations.id));
+create policy visible on adminpoint.projects for select to adminpoint_user using(adminpoint.allowed(organization_id,id,'project.read'));
+create policy visible on adminpoint.memberships for select to adminpoint_user using(user_id=adminpoint.actor() and adminpoint.allowed(organization_id,project_id,'project.read'));
+create policy visible on adminpoint.permissions for select to adminpoint_user using(true);
+create policy visible on adminpoint.modules for select to adminpoint_user using(true);
+create policy visible on adminpoint.roles for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'project.read'));
+create policy visible on adminpoint.role_permissions for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'project.read'));
+create policy visible on adminpoint.enabled_modules for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'project.read'));
+create policy visible on adminpoint.domains for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'project.read'));
+create policy visible on adminpoint.integrations for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'project.read'));
+create policy visible on adminpoint.automations for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'project.read'));
+create policy visible on adminpoint.notifications for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'project.read') and recipient_id=adminpoint.actor());
+create policy visible on adminpoint.audit_logs for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'audit.read'));
+create policy visible on adminpoint.security_events for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'audit.read'));
+create policy visible on adminpoint.settings for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'settings.read'));
+create policy visible on adminpoint.documents for select to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'documents.read') and exists(select 1 from adminpoint.enabled_modules e where e.project_id=documents.project_id and e.module_code='documents' and e.enabled));
+grant insert,update,delete on adminpoint.settings to adminpoint_user;
+create policy create_record on adminpoint.settings for insert to adminpoint_user with check(adminpoint.allowed(organization_id,project_id,'settings.write'));
+create policy update_record on adminpoint.settings for update to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'settings.write')) with check(adminpoint.allowed(organization_id,project_id,'settings.write'));
+create policy delete_record on adminpoint.settings for delete to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'settings.write'));
+grant insert,update,delete on adminpoint.documents to adminpoint_user;
+create policy create_record on adminpoint.documents for insert to adminpoint_user with check(adminpoint.allowed(organization_id,project_id,'documents.write') and exists(select 1 from adminpoint.enabled_modules e where e.project_id=documents.project_id and e.module_code='documents' and e.enabled));
+create policy update_record on adminpoint.documents for update to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'documents.write') and exists(select 1 from adminpoint.enabled_modules e where e.project_id=documents.project_id and e.module_code='documents' and e.enabled)) with check(adminpoint.allowed(organization_id,project_id,'documents.write') and exists(select 1 from adminpoint.enabled_modules e where e.project_id=documents.project_id and e.module_code='documents' and e.enabled));
+create policy delete_record on adminpoint.documents for delete to adminpoint_user using(adminpoint.allowed(organization_id,project_id,'documents.write') and exists(select 1 from adminpoint.enabled_modules e where e.project_id=documents.project_id and e.module_code='documents' and e.enabled));
+create index on adminpoint.projects(organization_id,id);
+create index on adminpoint.memberships(organization_id,project_id);
+create index on adminpoint.role_permissions(organization_id,project_id);
+create index on adminpoint.roles(organization_id,project_id);
+create index on adminpoint.enabled_modules(organization_id,project_id);
+create index on adminpoint.domains(organization_id,project_id);
+create index on adminpoint.settings(organization_id,project_id);
+create index on adminpoint.integrations(organization_id,project_id);
+create index on adminpoint.notifications(organization_id,project_id);
+create index on adminpoint.audit_logs(organization_id,project_id);
+create index on adminpoint.security_events(organization_id,project_id);
+create index on adminpoint.automations(organization_id,project_id);
+create index on adminpoint.documents(organization_id,project_id);

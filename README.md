@@ -26,3 +26,15 @@ EXPECT_DATABASE=ready npm run test:smoke
 
 Vidi ROADMAP.md, DEVELOPMENT_PROGRESS.md, ARCHITECTURE.md i DEPLOYMENT.md.
 Izvorni zahtjev: docs/REQUIREMENTS.md. Produkcija nije objavljena.
+
+## Faza 2
+Privatni multi-tenant PostgreSQL model, RLS i kontrolirani operatorski alati su implementirani. Faza još nije završena: stvarni Supabase Auth/Storage i hosting prilagođenih domena nisu validirani.
+
+```sh
+# Samo zasebna testna baza (ime mora završavati _test)
+DATABASE_URL=... npm run db:migrate
+TEST_DATABASE_URL=... npm run test:db
+# Kontrolirani operator; postojeći Supabase user UUID
+npm run project:bootstrap -- USER_UUID "Organizacija" "Projekt"
+```
+Domene: docs/DOMAINS.md. Projektni read API: `/api/v1/projects`, zahtijeva provjeren Bearer token i eksplicitni CENTRAL_APP_HOSTS ili verificiranu projektnu domenu. Bez prijave vraća 401. Pozitivna provjera zahtijeva sigurno konfiguriran zaseban razvojni Supabase projekt.
