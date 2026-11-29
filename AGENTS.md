@@ -1,0 +1,2 @@
+# AdminPoint 360
+Pročitaj DEVELOPMENT_PROGRESS.md, ROADMAP.md, SECURITY.md i docs/REQUIREMENTS.md prije rada. Radi strogo fazu po fazu; testovi i zaseban commit za svaku fazu. Koristi postojeći checkout; ne stvaraj worktree bez zahtjeva. Nema izmjena FormaPointa ni povezivanja SkoleHR-a. Ne predstavljaj neimplementirano kao završeno. Ne dodaj poslovne statistike bez stvarne baze i ovlasti. Tajne nikada u kodu/logovima. Ne objavljuj produkciju i ne mijenjaj DNS bez odobrenja.

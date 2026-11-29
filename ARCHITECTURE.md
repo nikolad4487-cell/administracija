@@ -1,0 +1,14 @@
+# Arhitektura
+Next.js App Router, React, TypeScript strict; PostgreSQL pristup samo na poslužitelju. Tailwind CSS infrastruktura; Lucide ikone. Verzije su točno zaključane u package-lock.json.
+
+- `src/app`: stranice i verzionirani API `/api/v1`.
+- `src/lib/server`: konfiguracija, baza, spremnost i redigirani zapisi pogrešaka.
+- `src/modules`: budući domenski moduli; trenutno nema poslovnih modula.
+- `migrations`: nepromjenjive transakcijske SQL migracije.
+- `scripts`: migracije i HTTP smoke provjere.
+- `tests`: automatske provjere temelja.
+
+Plan: organizacija → projekt → poslovni zapis. Poslužitelj provjerava sesiju, članstvo, dozvolu i aktivaciju modula. PostgreSQL RLS osigurava drugu granicu. Veza trenutnog migration ownera nije namijenjena budućim poslovnim zahtjevima. Auth i Storage koristiti kroz Supabase s korisničkim tokenom; service-role ključ nikada u pregledniku. Cross-domain prijava zahtijeva zasebne sesije i provjerene redirect adrese.
+
+Nema izvođenja e-pošte ni trajnih poslova u web procesu. Budući worker je zaseban proces s redom poslova, idempotencijom i ograničenim ovlastima.
+Shadcn/ui, Recharts, TanStack Table i React Hook Form dodaju se kada ih faza zahtijeva; nisu predstavljeni kao već implementirani.
