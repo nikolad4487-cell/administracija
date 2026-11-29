@@ -17,3 +17,6 @@ Prije tenant API uporabe postaviti zaseban razvojni Supabase URL/publishable klj
 Skripta koristi jednu transakciju i isti advisory lock; postojeće migracije istog checksuma preskače, promijenjene odbija. Zaustavlja se ako pronađe adminpoint shemu bez migracijske evidencije ili nesigurnu postojeću adminpoint_user ulogu. Ne briše tablice drugih aplikacija. Za postojeću instalaciju prethodno napraviti backup. Ne izvršavati kao anon/authenticated uloga niti na projektu druge aplikacije.
 
 Lokalno je provjereno prvo i ponovljeno izvršavanje izvoza na zasebnoj PostgreSQL 17 bazi te tenant sigurnosni suite na tako instaliranoj bazi. Izvršavanje na stvarnom Supabase projektu korisnik tek treba potvrditi; SQL Editor ne mijenja cloud TCP dostupnost. Tri uspješne migracije nisu dokaz dovršene Auth/Storage integracije.
+
+
+Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnja: docs/sql/supabase-storage-setup.sql (uključuje 0004 i privatne Storage politike). Lokalno testirano; na stvarnom Supabase projektu primjena i end-to-end provjera još nisu potvrđene.

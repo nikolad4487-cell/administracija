@@ -24,6 +24,9 @@ jobs:
       - run: npm run test:db
         env:
           TEST_DATABASE_URL: postgres://postgres:ci_test_only@localhost:5432/adminpoint_test
+      - run: npm run test:storage
+        env:
+          TEST_DATABASE_URL: postgres://postgres:ci_test_only@localhost:5432/adminpoint_test
       - run: npm test
       - run: npm run build
       - run: npm run typecheck

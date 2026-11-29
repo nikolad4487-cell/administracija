@@ -15,3 +15,6 @@ Pomoćna SECURITY DEFINER funkcija `allowed` ima fiksni search_path i provjerava
 Upisi postavki i dokumentnih metapodataka podliježu RLS-u. Članstva, uloge i aktivacije mijenja samo privilegirani operator do faze 4. Audit triggeri bilježe stvarne promjene postavki/dokumenata/članstava/dozvola/modula/domena bez sadržaja zapisa. Runtime ne može unositi ili mijenjati audit. Operatorski upisi imaju actor_id null ako nema autentificiranog korisničkog konteksta; baza ne glumi korisnički identitet.
 
 Testovi: koristiti isključivo zasebnu bazu naziva koji završava `_test`, primijeniti migracije, zatim `TEST_DATABASE_URL=... npm run test:db`. Testovi se izvršavaju s NOLOGIN runtime ulogom unutar transakcije i na kraju vraćaju sintetičke podatke rollbackom.
+
+
+Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnja: docs/sql/supabase-storage-setup.sql (uključuje 0004 i privatne Storage politike). Lokalno testirano; na stvarnom Supabase projektu primjena i end-to-end provjera još nisu potvrđene.

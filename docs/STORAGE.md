@@ -1,0 +1,40 @@
+# Privatna pohrana — faza 2
+
+## Primjena na razvojni Supabase
+U SQL Editoru kao `postgres` pokrenuti **cijeli** `docs/sql/supabase-storage-setup.sql`. Generira se pomoću `npm run db:export-storage` iz temeljnih migracija i `supabase/storage.sql`. Postojeće migracije 0001–0003 istog checksuma preskaču se; dodaje se 0004. Sve je u jednoj transakciji. Ne treba ponovno stvarati projekt ili brisati podatke.
+
+Rezultat mora sadržavati privatni spremnik `adminpoint-documents` (`public=false`, limit 2097152) i četiri migracije. Skripta odbija postojeći javni spremnik; ne pokušava ga tiho prebaciti u privatni. Ne mijenja tuđe spremnike ili politike. Ne koristi service-role ključ.
+
+## Granice pristupa
+Objekt ima put `organization_uuid/project_uuid/storage_key_uuid`. Supabase Storage provjerava `auth.uid()` iz verificiranog JWT-a, aktivno članstvo/projekt, neblokiran profil, dozvolu i aktivni dokumentni modul. Organizacija/projekt i ključ moraju odgovarati registriranom dokumentu. SECURITY DEFINER helper ima fiksni search_path; authenticated i anon dobivaju samo schema usage i izvršavanje pomoćne funkcije, ne izravan pristup poslovnim tablicama. Anon bez auth.uid() uvijek dobiva false za ovaj spremnik; mogućnost izvršavanja helpera čuva neovisnost politika drugih spremnika.
+
+Restriktivna politika blokira pristup adminpoint spremniku i kada druga postojeća Storage politika široko dopušta pristup. UPDATE/overwrite i DELETE su zabranjeni korisnicima. Brisanje/životni ciklus u DMS fazi mora imati zaseban provjeren tijek. Postojeće administrativne/service-role vjerodajnice i dalje zaobilaze RLS; ne dijeliti ih korisnicima.
+
+## API
+`POST /api/v1/projects/{projectId}/documents`:
+- `Authorization: Bearer <korisnički token>`; nema cookie autentifikacije niti service-role pristupa.
+- `Content-Type` mora odgovarati tipu; `X-File-Name` je URI-kodiran naziv datoteke.
+- Tijelo je sirovi sadržaj, ne multipart. Najviše 2 MiB, provjerava se stream bez povjerenja u Content-Length.
+- Podržani su TXT/CSV (valjan UTF-8), PDF, PNG i JPEG uz podudaranje nastavka/MIME-a i početnog potpisa. Office i druge vrste zasad nisu podržane.
+- Projekt i organizacija izvode se iz poslužiteljskog RLS upita, uz verificiranu domenu ili eksplicitni CENTRAL_APP_HOSTS. Unos organization_id u tijelu nema učinka.
+- Stvara se pending metadata, upload se radi korisničkim tokenom, zatim metadata postaje available. Uspjeh je HTTP 201 tek nakon oba koraka.
+
+`POST /api/v1/projects/{projectId}/documents/{documentId}/download`:
+- Provjera sesije, domene, projektnog članstva, dokumentne read dozvole i available stanja.
+- Vraća JSON s potpisanom poveznicom i `expiresIn:60`, Cache-Control:no-store, preuzimanje kao privitak. Poveznice su bearer vjerodajnice: ne zapisivati ih u logove i ne slati neovlaštenima.
+- Već izdana poveznica može vrijediti do isteka čak i nakon opoziva članstva. Izravni Storage SDK pozivi ovlaštenog korisnika podliježu Supabaseovim pravilima/ograničenjima trajanja; API sam izdaje poveznice od 60 sekundi.
+
+## Neuspjesi i sigurnosne granice
+SQL i udaljeni objekt nisu jedna distribuirana transakcija. Nejasan timeout ostavlja pending metadata i mogući privatni objekt za operatorsko usklađivanje; API ne tvrdi da je upload uspio. Ponavljanje može stvoriti novi zapis. Nema automatskog brisanja objekata niti cleanup joba. Operator mora provjeriti Storage prije čišćenja. Zapis available nije moguće premjestiti na drugi storage_key/tenant; ključ i svojstva datoteke su nepromjenjivi.
+
+MIME/potpis nisu antivirusna provjera. Nema inline pregleda ni tvrdnje da je PDF bez zlonamjernog sadržaja. Authenticated korisnik s upisnom dozvolom može koristiti Storage API izravno; bucket provodi veličinu i MIME, ne analizu potpisa. Potrebni su malware scanner, kvote/rate limiting i karantenski workflow prije šire produkcijske uporabe nepouzdanih priloga (plan faze 5/10). Koristiti samo sintetičke datoteke tijekom ovih provjera.
+
+## Provjera
+- `npm test`: validacija sadržaja i ograničenog streama.
+- `TEST_DATABASE_URL=... npm run test:db`: regresija stvarnih tenant RLS pravila.
+- `TEST_DATABASE_URL=... npm run test:storage`: stvarni PostgreSQL SQL/RLS testovi s minimalnim Auth/Storage ugovorom (fixture), dvije organizacije, zabrana overwrite/delete, gašenje modula i blokada korisnika. Samo lokalna *_test baza, fixture i podaci vraćaju se rollbackom. Ovo **nije** test pokrenutog Supabase Storage servisa.
+- Build/typecheck i HTTP smoke uključuju odbijanje neautenticiranog uploada i potpisivanja.
+
+Za stvarni end-to-end test prvo primijeniti SQL u razvojnom Supabase projektu, zatim koristiti dvije sintetičke korisničke sesije s različitim članstvima. Provjeriti upload, preuzeti identične bajtove, zabraniti tuđi dokument i javni URL te provjeriti istek potpisane poveznice. Ta provjera još nije izvršena. Korisnik je potvrdio samo prve tri temeljne migracije. Cloud i dalje nema izravnu PostgreSQL TCP vezu; nijedna promjena na udaljenoj bazi ne smatra se primijenjenom samo zato što je datoteka generirana.
+
+U ovom cloud okruženju Node klijenti za HTTPS mogu trebati `NODE_USE_ENV_PROXY=1` pri pokretanju radi naslijeđenog proxyja. Ne uklanjati proxy/TLS provjeru. Produkcijski hosting mora imati zasebno sigurno postavljene varijable i stvarnu provjeru DB veze.

@@ -1,0 +1,10 @@
+import './export-supabase-sql.mjs';
+import {readFile,writeFile} from 'node:fs/promises';
+const dir=new URL('../docs/sql/',import.meta.url);
+const core=await readFile(new URL('supabase-setup.sql',dir),'utf8');
+const end=core.indexOf('\ncommit;\n-- Expected:');
+if(end<0)throw new Error('Missing core bundle boundary');
+const storage=await readFile(new URL('../supabase/storage.sql',import.meta.url),'utf8');
+const output=core.slice(0,end)+'\n\n'+storage.replace(/^begin;$/m,'')+'\nselect version from adminpoint_meta.schema_migrations order by version;\n';
+await writeFile(new URL('supabase-storage-setup.sql',dir),output);
+console.log('SQL nadogradnja: docs/sql/supabase-storage-setup.sql');

@@ -1,0 +1,51 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+import postgres from 'postgres';
+const raw=process.env.TEST_DATABASE_URL;
+if(!raw)throw new Error('Nedostaje TEST_DATABASE_URL.');
+const url=new URL(raw);
+if(!['localhost','127.0.0.1'].includes(url.hostname)||!url.pathname.endsWith('_test'))throw new Error('Storage SQL contract test dopušten je samo na lokalnoj *_test bazi.');
+const sql=postgres(raw,{max:1,onnotice:()=>{}});
+test('Supabase Storage SQL policy contract (local fixture, not live service)',async t=>{
+try {
+ await sql.begin(async tx=>{
+  const [existing]=await tx`select exists(select 1 from pg_namespace where nspname in ('auth','storage')) as present`;
+  assert.equal(existing.present,false,'Test odbija postojeće Auth/Storage sheme.');
+  await tx.unsafe(await readFile('tests/support/storage-contract.sql','utf8'));
+  const setup=(await readFile('docs/sql/supabase-storage-setup.sql','utf8')).replace(/^begin;$/m,'').replace(/^commit;$/m,'');
+  await tx.unsafe(setup);await tx.unsafe(setup);
+  const u=randomUUID(),v=randomUUID(),a=randomUUID(),b=randomUUID(),p=randomUUID(),q=randomUUID(),r=randomUUID(),s=randomUUID(),key=randomUUID(),keyB=randomUUID();
+  await tx`insert into adminpoint.profiles(id,display_name) values(${u},'Storage A'),(${v},'Storage B')`;
+  await tx`insert into adminpoint.organizations(id,name) values(${a},'A'),(${b},'B')`;
+  await tx`insert into adminpoint.projects(id,organization_id,name) values(${p},${a},'A'),(${q},${b},'B')`;
+  await tx`insert into adminpoint.roles(id,organization_id,project_id,name) values(${r},${a},${p},'A'),(${s},${b},${q},'B')`;
+  for(const permission of ['project.read','documents.read','documents.write'])await tx`insert into adminpoint.role_permissions values(${a},${p},${r},${permission}),(${b},${q},${s},${permission})`;
+  await tx`insert into adminpoint.memberships values(${a},${p},${u},${r},true),(${b},${q},${v},${s},true)`;
+  await tx`insert into adminpoint.modules(code,name) values('documents','Dokumenti') on conflict do nothing`;
+  await tx`insert into adminpoint.enabled_modules values(${a},${p},'documents',true),(${b},${q},'documents',true)`;
+  await tx`insert into adminpoint.documents(organization_id,project_id,storage_key,filename,mime_type,size_bytes) values(${a},${p},${key},'a.txt','text/plain',10),(${b},${q},${keyB},'b.txt','text/plain',10)`;
+  const path=`${a}/${p}/${key}`,foreign=`${b}/${q}/${keyB}`;
+  const asUser=async(id:string,role='authenticated')=>{await tx`reset role`;await tx`select set_config('request.jwt.claim.sub',${id},true)`;if(role==='anon')await tx`set local role anon`;else await tx`set local role authenticated`;};
+  await asUser(u);
+  await t.test('authorized pending object insert succeeds',async()=>{await tx`insert into storage.objects(bucket_id,name) values('adminpoint-documents',${path}) returning id`;});
+  await t.test('foreign object insert blocked despite broad policy',async()=>{await assert.rejects(tx.savepoint(async sp=>{await sp`insert into storage.objects(bucket_id,name) values('adminpoint-documents',${foreign})`;}),{code:'42501'});});
+  await t.test('unregistered and traversal paths rejected',async()=>{for(const path of ['../secret',`${a}/${p}/${randomUUID()}`])await assert.rejects(tx.savepoint(async sp=>{await sp`insert into storage.objects(bucket_id,name) values('adminpoint-documents',${path})`;}),{code:'42501'});});
+  await t.test('other organization cannot read object',async()=>{await asUser(v);assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,0);await asUser(u);assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,1);});
+  await t.test('overwrite and delete blocked even with broad permissive policy',async()=>{assert.equal((await tx`update storage.objects set name=name where bucket_id='adminpoint-documents' returning id`).length,0);assert.equal((await tx`delete from storage.objects where bucket_id='adminpoint-documents' returning id`).length,0);});
+  await t.test('disabled module immediately hides object',async()=>{await tx`reset role`;await tx`update adminpoint.enabled_modules set enabled=false where project_id=${p}`;await asUser(u);assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,0);await tx`reset role`;await tx`update adminpoint.enabled_modules set enabled=true where project_id=${p}`;});
+  await t.test('blocked user immediately loses storage access',async()=>{await tx`update adminpoint.profiles set blocked=true where id=${u}`;await asUser(u);assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,0);await tx`reset role`;await tx`update adminpoint.profiles set blocked=false where id=${u}`;});
+  await t.test('anonymous denied for private bucket, other bucket policy preserved',async()=>{
+   await tx`insert into storage.buckets(id,name,public) values('unrelated','unrelated',false)`;
+   await tx`insert into storage.objects(bucket_id,name) values('unrelated','example')`;
+   await asUser('','anon');
+   assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,0);
+   assert.equal((await tx`select * from storage.objects where bucket_id='unrelated'`).length,1);
+   await tx`reset role`;
+  });
+  await t.test('uploaded document identity cannot be redirected',async()=>{await assert.rejects(tx.savepoint(async sp=>{await sp`update adminpoint.documents set storage_key=${randomUUID()} where storage_key=${key}`;}),{code:'23514'});});
+  throw new Error('rollback_storage_contract');
+ }).catch(e=>{if(e.message!=='rollback_storage_contract')throw e;});
+} finally {await sql.end();}
+});

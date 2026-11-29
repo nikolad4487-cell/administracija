@@ -41,7 +41,7 @@ for (const name of (await readdir(root)).filter(n=>/^\d+.*\.sql$/.test(n)).sort(
  end if;
 end $ap360_migration$;\n`;
 }
-output+=`\ncommit;\n-- Expected: one row per migration, including 0001, 0002 and 0003.\nselect version, applied_at from adminpoint_meta.schema_migrations order by version;\n`;
+output+=`\ncommit;\n-- Expected: one row per numbered migration.\nselect version, applied_at from adminpoint_meta.schema_migrations order by version;\n`;
 const dir=new URL('../docs/sql/',import.meta.url);
 await mkdir(dir,{recursive:true});
 await writeFile(new URL('supabase-setup.sql',dir),output);

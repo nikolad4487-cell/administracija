@@ -218,6 +218,34 @@ create trigger audit_domains after insert or update or delete on adminpoint.doma
  end if;
 end $ap360_migration$;
 
+-- 0004_document_storage.sql
+do $ap360_migration$
+declare previous_checksum text;
+begin
+ select checksum into previous_checksum from adminpoint_meta.schema_migrations where version='0004_document_storage.sql';
+ if found then
+  if previous_checksum <> 'a74cd77aff7224f5d9b3791cf736158bad20921b2703244b5dddd313a2f4c52e' then
+   raise exception 'Checksum migracije se razlikuje: 0004_document_storage.sql';
+  end if;
+ else
+  execute '-- Existing metadata is not proof of a successfully uploaded object.
+alter table adminpoint.documents add column upload_state text not null default ''pending''
+ check(upload_state in (''pending'',''available''));
+create function adminpoint.keep_document_identity() returns trigger language plpgsql set search_path=pg_catalog as $$
+begin
+ if (new.organization_id,new.project_id,new.storage_key,new.filename,new.mime_type,new.size_bytes)
+ is distinct from (old.organization_id,old.project_id,old.storage_key,old.filename,old.mime_type,old.size_bytes) then
+  raise exception ''Identitet i svojstva datoteke su nepromjenjivi.'' using errcode=''23514'';
+ end if;
+ return new;
+end $$;
+revoke all on function adminpoint.keep_document_identity() from public;
+create trigger immutable_document_identity before update on adminpoint.documents for each row execute function adminpoint.keep_document_identity();
+';
+  insert into adminpoint_meta.schema_migrations(version,checksum) values('0004_document_storage.sql','a74cd77aff7224f5d9b3791cf736158bad20921b2703244b5dddd313a2f4c52e');
+ end if;
+end $ap360_migration$;
+
 commit;
--- Expected: one row per migration, including 0001, 0002 and 0003.
+-- Expected: one row per numbered migration.
 select version, applied_at from adminpoint_meta.schema_migrations order by version;

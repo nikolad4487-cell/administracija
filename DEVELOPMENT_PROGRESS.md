@@ -38,12 +38,17 @@ Ažurirano: 29.11.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md.
 - Jedinični testovi: 6/6 prošlo; build/TypeScript prošli; HTTP smoke i odbijanje anonimnih/krivotvorenih projektnih zahtjeva prošli.
 - Domene: operatorsko dodavanje/status/deaktivacija i stvarni DNS TXT verifier implementirani; normalizacija i TXT usporedba testirane; aktivacija na stvarnoj korisničkoj domeni nije testirana. DNS nije mijenjan.
 - Login branding: samo metapodaci; prikaz prijave i cross-domain host-only sesije nisu započeti (faza 3). Nijedan cookie se ne dijeli između nepovezanih domena.
-- Dokumentni metapodaci: RLS i aktivacija modula testirani; privatni Storage, potpisani download i upload još nisu implementirani.
+- Dokumentna pohrana: implementirani privatni bucket/politike, API upload i potpisivanje preuzimanja; lokalni testovi prošli. Stvarni Supabase Storage end-to-end test još nije izvršen.
 - Kontrolirani projekt bootstrap CLI: implementirano i izvršeno na sintetičkoj testnoj bazi; domain add/status/deactivate također izvršeni; nije javna registracija ni platform superadmin.
-- Supabase pozitivni API/Auth/Storage tok: blokiran za provjeru dok razvojni projekt nije sigurno konfiguriran u cloud procesu. DATABASE_URL, Supabase URL/publishable key i CENTRAL_APP_HOSTS trenutačno nisu postavljeni; .env.local ne postoji. Lokalna PostgreSQL testna baza radi. Postavke u Vercelu ne prenose se ovamo.
-- Migracije na stvarni Supabase: nisu izvršene. Produkcijska objava ove promjene nije izvršena.
+- Supabase konfiguracija je dodana; HTTPS Auth settings vraća 200. To ne potvrđuje prijavu korisnika. Izravni PostgreSQL TCP pristup iz clouda nije dostupan. CENTRAL_APP_HOSTS i dvije stvarne testne sesije trebaju provjeru prije pozitivnog end-to-end testa.
+- Korisnik je potvrdio SQL Editor primjenu migracija 0001–0003. Nove 0004/Storage promjene još nisu potvrđene. Produkcijska objava ove promjene nije izvršena.
 
 Faza 2 nije završena. Ne prelaziti u fazu 3 dok ne budu dovršeni privatna pohrana i preostale odgovarajuće provjere. Faze 3–12 i njihovi poslovni moduli nisu započeti. FormaPoint i SkoleHR nisu dirani.
 
 ## Priprema za Supabase SQL Editor
 Dodan i lokalno testiran izvoz `docs/sql/supabase-setup.sql` i generator `npm run db:export-sql`. Prvo i ponovljeno izvršavanje na zasebnoj PostgreSQL bazi prošli su; tenant testovi izvršeni na instalaciji nastaloj iz te datoteke. Stvarno Supabase izvršavanje nije potvrđeno. HTTPS Auth settings provjera prethodno je vratila 200; izravni PostgreSQL TCP pristup cloud okruženja ostaje nedostupan. Time faza 2 nije završena.
+
+## Nastavak privatne pohrane
+Dodani su migracija 0004, Supabase-only privatni bucket/politike i jedinstvena SQL Editor nadogradnja. Upload: raw body do 2 MiB, provjera tipa/nastavka/potpisa, RLS i host provjera, pending/available stanje bez lažnog uspjeha pri timeoutu. Download: korisnički token, RLS, dostupni dokument, potpisana poveznica 60 s. Nema service-role ključa.
+
+Lokalno: 10 jediničnih testova; 16 tenant provjera + roditeljski test; 9 Storage SQL/RLS contract provjera + roditeljski test; build/typecheck. Contract fixture nije stvarni Supabase servis. Prvo izvršiti docs/sql/supabase-storage-setup.sql u razvojnom SQL Editoru, zatim stvarni test s dvije korisničke sesije. Pending cleanup, antivirus i proširene vrste datoteka nisu implementirani. Faza 2 ostaje u izradi.

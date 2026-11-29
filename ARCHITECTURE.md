@@ -15,3 +15,6 @@ Shadcn/ui, Recharts, TanStack Table i React Hook Form dodaju se kada ih faza zah
 
 ## Trenutni tenant pristup
 `GET /api/v1/projects` provjerava Bearer token prema konfiguriranom Supabase Auth endpointu, a zatim radi RLS upit pod adminpoint_user ulogom. Ne prima user_id ni org_id od klijenta. Host filtering vidi docs/DOMAINS.md. Nema javnog provisioning API-ja. `project:bootstrap` je privilegirani CLI za stvaranje nove organizacije, projekta i članstva već poznatog Supabase korisnika; ne stvara Auth račun ni platformskog superadministratora. Ponovno izvršavanje kreira novu organizaciju, ne raditi ga kao instalacijski seed.
+
+
+Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnja: docs/sql/supabase-storage-setup.sql (uključuje 0004 i privatne Storage politike). Lokalno testirano; na stvarnom Supabase projektu primjena i end-to-end provjera još nisu potvrđene.

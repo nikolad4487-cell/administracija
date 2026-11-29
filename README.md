@@ -38,3 +38,6 @@ TEST_DATABASE_URL=... npm run test:db
 npm run project:bootstrap -- USER_UUID "Organizacija" "Projekt"
 ```
 Domene: docs/DOMAINS.md. Projektni read API: `/api/v1/projects`, zahtijeva provjeren Bearer token i eksplicitni CENTRAL_APP_HOSTS ili verificiranu projektnu domenu. Bez prijave vraća 401. Pozitivna provjera zahtijeva sigurno konfiguriran zaseban razvojni Supabase projekt.
+
+
+Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnja: docs/sql/supabase-storage-setup.sql (uključuje 0004 i privatne Storage politike). Lokalno testirano; na stvarnom Supabase projektu primjena i end-to-end provjera još nisu potvrđene.
