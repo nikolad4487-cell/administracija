@@ -22,7 +22,11 @@ export async function withTenant<T>(userId: string, action: (tx: postgres.Transa
  const sql = database();
  if (!sql) throw new Error('database_not_configured');
  const result = await sql.begin(async tx => {
-  await tx`set local role adminpoint_user`;
+  try {await tx`set local role adminpoint_user`;}
+  catch(error){
+   if(typeof error==='object'&&error!==null&&'code' in error&&error.code==='42501')throw Object.assign(new Error('Runtime role switch denied'),{code:'RUNTIME_ROLE_DENIED'});
+   throw error;
+  }
   await tx`select set_config('adminpoint.user_id', ${id}, true)`;
   return await action(tx);
  });

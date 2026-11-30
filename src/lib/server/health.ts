@@ -8,6 +8,7 @@ export function databaseFailure(error:unknown) {
  if(code==='ERR_TLS_CERT_ALTNAME_INVALID')return 'tls_hostname_mismatch';
  if(['ENOTFOUND','EAI_AGAIN','ECONNREFUSED','ETIMEDOUT','CONNECT_TIMEOUT','ECONNRESET','CONNECTION_CLOSED'].includes(code))return 'connection_failed';
  if(['42P01','3F000'].includes(code))return 'schema_missing';
+ if(code==='RUNTIME_ROLE_DENIED')return 'runtime_role_denied';
  if(code==='DOMAIN_HOST_INVALID')return 'request_domain_invalid';
  if(code==='DOMAIN_CONFIGURATION_INVALID')return 'central_domains_invalid';
  if(code==='42501')return 'permission_denied';
