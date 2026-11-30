@@ -15,3 +15,6 @@ Aktualizacija 30.11.2026.: nakon dodavanja novih računa obje stvarne Supabase p
 
 
 Aktualizacija 30.11.2026.: stvarni objavljeni Next.js test sada prolazi vlastite projektne popise, upload/finalizaciju, identične preuzete bajtove te tenant/modul zabrane. Health je ready/connected; CA i SET ROLE grant su primijenjeni. Povijesni navodi iznad o tim blokadama više nisu aktualni. Detalji i granice su u DEVELOPMENT_PROGRESS.md.
+
+
+Aktualni status faze 3: korisnik je primijenio SQL 0005, a objavljeni Vercel auth/session/profile test prošao je uključujući globalnu i lokalnu revokaciju te odbijanje starog cookieja. Desktop/mobile browser provjereni lokalno, bez isključivanja TLS provjere. Faza 3 ostaje u izradi; točan preostali opseg: docs/PHASE_3.md. Ranije upute o čekanju migracije/objave više nisu aktualne.

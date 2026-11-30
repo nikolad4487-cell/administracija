@@ -25,3 +25,6 @@ Aktualizacija 30.11.2026.: stvarni objavljeni Next.js test sada prolazi vlastite
 
 
 Faza 3 u pripremi: cookie mutacije zahtijevaju same-origin provjeru, profili i sesije imaju vlastite kolumne/RLS; JWT i refresh cookieji su HttpOnly i host-only. Registry sprječava obnavljanje opozvanih registriranih app sesija, cutoff odbija stare verificirane JWT-ove. MFA verified faktor zahtijeva AAL2; potpuni MFA UI nije dovršen. Detalji i granice globalne provider odjave: docs/PHASE_3.md. Nova DB migracija mora prethoditi objavi novog koda.
+
+
+Aktualni status faze 3: korisnik je primijenio SQL 0005, a objavljeni Vercel auth/session/profile test prošao je uključujući globalnu i lokalnu revokaciju te odbijanje starog cookieja. Desktop/mobile browser provjereni lokalno, bez isključivanja TLS provjere. Faza 3 ostaje u izradi; točan preostali opseg: docs/PHASE_3.md. Ranije upute o čekanju migracije/objave više nisu aktualne.

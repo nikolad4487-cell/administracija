@@ -28,3 +28,6 @@ Stvarni objavljeni Next.js/Auth/PostgreSQL/Storage tok prošao je izolaciju proj
 
 ## Faza 3 — pripremljen prvi dio
 Radni prostor s pravim projektima i obavijestima, profil, teme, HttpOnly refresh sesije, registar/opoziv, auth događaji i promjena lozinke s ponovnom provjerom. Lokalni sigurnosni i integracijski testovi prošli; nova objava čeka SQL 0005. Ostatak faze 3 nije proglašen završenim.
+
+### Prvi dio faze 3 objavljen i potvrđen
+Vercel test prijave/refresh/profile/local-global logout prošao. Lokalni browser desktop/mobile test prošao; dodani pristupačni nazivi mobilnih ikona, tema dostupna na mobitelu i ispravljen horizontalni overflow projekta. MFA/recovery/pozivnice i napredni prikazi ostaju otvoreni.

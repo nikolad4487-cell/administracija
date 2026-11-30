@@ -14,7 +14,7 @@
 ## Obavezna SQL priprema prije objave koda
 U istom razvojnom Supabase projektu kao postgres pokrenuti cijeli docs/sql/supabase-auth-setup.sql. Očekuje se pet migracija, uključujući 0005_auth_sessions.sql. Izvoz se regenerira s npm run db:export-auth, prethodni checksumovi se provjeravaju i migracije preskaču. Nema resetiranja korisnika ili poslovnih tablica. Potom objaviti ovaj commit na GitHub/Vercel i ponovno testirati.
 
-Postojeća objava ostaje na fazi 2 dok se nova migracija ne potvrdi. Nova aplikacija namjerno ovisi o auth_sessions i cutoff stupcu; njihovo odsustvo ne zaobilazi ovlasti. Stare sesije bez refresh cookieja mogu zahtijevati novu prijavu.
+Korisnik je potvrdio SQL 0005 i pripremljeni dio faze 3 je objavljen na Vercelu. Nova aplikacija namjerno ovisi o auth_sessions i cutoff stupcu; njihovo odsustvo ne zaobilazi ovlasti. Stare sesije bez refresh cookieja mogu zahtijevati novu prijavu.
 
 ## Provjereno
 - npm test: 21 jedinični test, uključujući MFA fail-closed, cutoff, bounded JSON i ranije sigurnosne provjere.
@@ -22,7 +22,7 @@ Postojeća objava ostaje na fazi 2 dok se nova migracija ne potvrdi. Nova aplika
 - test:domains: 10 rezultata; test:storage: 12 rezultata; build i TypeScript prošli.
 - SQL Editor bundle ponovljeno izvršen lokalno s istim checksumovima, pet migracija.
 - npm run test:auth:live protiv lokalnog Next.js + lokalnog PostgreSQL-a s pravim Supabase Auth računima: oba login cookieja, radni prostor, spremanje/vraćanje profila, stvarna rotacija refresh tokena, globalni opoziv A i stari cookie/refresh, neovisnost B i lokalna odjava B prošli. Nije promijenjena nijedna lozinka niti poslana e-pošta. Test globalne odjave opozvao je Supabase sesije sintetičkog računa A.
-- Stvarni Vercel tok nove faze 3 još nije testiran: potrebna je SQL migracija i objava. Vizualni prikaz i navigacija u stvarnom pregledniku nisu još testirani. Nova promjena lozinke nije testirana mutacijom stvarnih lozinki.
+- Stvarni Vercel test prijave, refresh rotacije, profila i lokalne/globalne revokacije prošao je. Vizualni Chromium test prošao je na lokalnoj aplikaciji i lokalnoj bazi s pravim Supabase računom, na 1440×1000 i 390×844. Nova promjena lozinke nije testirana mutacijom stvarnih lozinki.
 
 ## Preostali opseg faze 3
 Kontrolirana registracija/pozivnice i pravila potvrde e-maila, forgot-password/recovery callback, potpuni MFA enrolment/challenge UI, administratorska blokada korisnika i članstva kroz UI, lista svih sesija s pojedinačnim opozivom, distribuirani rate limiting i trajno evidentiranje neuspjelih prijava. Javna registracija/superadmin signup nisu dodani. Potrebna je sigurna konfiguracija slanja e-pošte i redirect adresa prije testiranja poštanskih tokova; nijedna poruka nije poslana.
@@ -30,3 +30,10 @@ Kontrolirana registracija/pozivnice i pravila potvrde e-maila, forgot-password/r
 Napredna globalna tražilica kroz aktivirane module, omiljeni moduli, prilagodljive dashboard kartice, kanban, kalendar, grafikoni, napredno filtriranje/sortiranje/straničenje i masovne akcije nisu prikazani kao gotovi. Poslovni moduli iz kasnijih faza nisu stvoreni kao lažni linkovi ili nefunkcionalni gumbi. Faza 3 nije završena.
 
 Provjerene stvarne Supabase postavke: disable_signup=false i mailer_autoconfirm=false. Provider dakle dopušta registraciju i zahtijeva potvrdu e-maila; aplikacija zasad nema javni signup obrazac. To se ne predstavlja kao implementiran invitation-only režim. Nova potvrđena Auth prijava dobiva samo vlastiti profil, bez organizacije, projekta ili administratorskih ovlasti. Završna registracijska/pozivnička politika dio je preostalog rada faze 3.
+
+## Potvrđena objava i provjere nakon migracije
+`AUTH_TEST_URL=https://administracija-seven.vercel.app ALLOW_TEST_SESSION_REVOCATION=1 NODE_USE_ENV_PROXY=1 npm run test:auth:live` prošao je na stvarnom Vercelu: login oba korisnika, zaštićeni workspace, save/restore vlastitog profila, stvarni refresh, globalni opoziv A i odbijanje starog access/refresh cookieja, očuvani pristup B i lokalna odjava B. Nisu slane poruke ni mijenjane lozinke; testne sesije su odjavljene.
+
+Preglednik: Playwright 1.65.1 + postojeći /usr/bin/chromium, lokalni produkcijski Next.js i PostgreSQL uz stvarni Supabase login B. Provjereni projekti, profil, obavijesti, promjena teme i mobilna navigacija/odjava. Ispravljeni su uski sidebar/select i dodani aria-label/expanded nazivi. Nema horizontalnog prelijevanja dokumenta na 390px. Screenshotovi su privremeni /tmp/adminova-workspace-desktop.png i /tmp/adminova-workspace-mobile.png, sa sintetičkim podacima. Direktni browser pregled Vercela blokirala je nepoznata CA cloud proxyja; TLS provjera nije isključena. To nije problem certifikata same aplikacije niti zamjena za potpunu WCAG reviziju.
+
+Ponovljiv lokalni browser check je scripts/workspace-browser.cjs; Playwright je testni alat instaliran izvan checkouta u /tmp/adminova-browser-check. Za izvođenje potreban je lokalni server na 3033, lokalni projekt testnog korisnika B i njegove sigurne runtime varijable. Ne zapisivati lozinke u skriptu.

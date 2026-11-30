@@ -41,3 +41,6 @@ Aktualizacija 30.11.2026.: stvarni objavljeni Next.js test sada prolazi vlastite
 
 
 Faza 3: prije objave novog auth/workspace koda pokrenuti docs/sql/supabase-auth-setup.sql u razvojnom SQL Editoru kao postgres. Očekuje se 0005_auth_sessions.sql uz prethodne četiri migracije. Nakon potvrde objaviti kod i testirati na Vercelu. Upute i status: docs/PHASE_3.md.
+
+
+Aktualni status faze 3: korisnik je primijenio SQL 0005, a objavljeni Vercel auth/session/profile test prošao je uključujući globalnu i lokalnu revokaciju te odbijanje starog cookieja. Desktop/mobile browser provjereni lokalno, bez isključivanja TLS provjere. Faza 3 ostaje u izradi; točan preostali opseg: docs/PHASE_3.md. Ranije upute o čekanju migracije/objave više nisu aktualne.

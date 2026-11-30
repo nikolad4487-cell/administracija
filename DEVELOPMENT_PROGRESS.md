@@ -6,7 +6,7 @@ Ažurirano: 30.11.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi
 |---|---|---|
 | 1 | Kreiranje novog projekta | testirano |
 | 2 | Centralizirana arhitektura i baza podataka | implementirano i testirano — infrastrukturni opseg |
-| 3 | Autentifikacija i korisničko sučelje | u izradi — sesije, profil i radni prostor pripremljeni; čeka SQL 0005 |
+| 3 | Autentifikacija i korisničko sučelje | u izradi — sesije, profil i radni prostor objavljeni i testirani |
 | 4 | Superadministracija i modularni sustav | nije započeto |
 | 5 | CRM i poslovna administracija | nije započeto |
 | 6 | ERP, financije i poslovanje | nije započeto |
@@ -51,3 +51,8 @@ Pripremljeni su refresh cookie/token rotacija, app registar sesija, lokalni/glob
 Lokalne provjere prošle su: 21 unit, 25 DB rezultata, 10 domain/role, 12 Storage contract, build/TypeScript. Test lokalne aplikacije i baze s pravim Supabase Auth računima potvrdio je login/refresh/profile save-restore/global A revoke/stari cookie i refresh denial/B isolation/local B logout. Nisu slane poruke niti mijenjane lozinke. Detalji, granice i otvorene funkcionalnosti: docs/PHASE_3.md.
 
 Nova migracija 0005 i docs/sql/supabase-auth-setup.sql su pripremljeni i ponovljivo testirani lokalno. Prije objave novog koda potrebno ih je primijeniti u razvojnom Supabase projektu. Nova faza 3 nije objavljena niti potvrđena na Vercelu. Faza 3 ostaje u izradi, sljedeće faze nisu započete.
+
+## Potvrđena SQL 0005 i objava prvog dijela faze 3
+Korisnik je potvrdio primjenu; commit 52ade46 prenesen je na main. Nova Vercel aplikacija prošla je `test:auth:live` s obaju stvarnih testnih korisnika, spremanjem/vraćanjem profila, refreshom, globalnim opozivom A, odbijanjem starih access/refresh tokena, neovisnošću B i lokalnom odjavom B. Nisu mijenjane lozinke ili slane poruke.
+
+U Chromiumu lokalno provjereni desktop i mobilni izgled, profil, obavijesti, teme i odjava. Ispravljeno horizontalno prelijevanje mobilnog selecta i dodani pristupačni nazivi navigacije. Preglednik nije korišten za zaobilaženje certifikata cloud proxyja. Preostali opseg faze 3 je i dalje otvoren, vidi docs/PHASE_3.md; nema tvrdnje da MFA/recovery/pozivnice ili napredni prikazi već rade.
