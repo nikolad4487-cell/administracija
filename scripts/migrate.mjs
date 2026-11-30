@@ -1,8 +1,9 @@
 import postgres from 'postgres';
+import {databaseTls} from '../src/lib/server/database-tls.mjs';
 import { readdir, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 if (!process.env.DATABASE_URL) { console.error('Nedostaje DATABASE_URL. Postavite ga u .env.local.'); process.exit(1); }
-const sql = postgres(process.env.DATABASE_URL, {max:1});
+const sql = postgres(process.env.DATABASE_URL, {max:1,ssl:databaseTls(process.env.DATABASE_URL)});
 try {
  await sql.begin(async tx => {
   await tx`select pg_advisory_xact_lock(360001)`;

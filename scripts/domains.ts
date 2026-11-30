@@ -1,4 +1,5 @@
 import postgres from 'postgres';
+import {databaseTls} from '../src/lib/server/database-tls.mjs';
 import { resolveTxt } from 'node:dns/promises';
 import { normalizeHostname, hasVerification } from '../src/lib/server/domains';
 import { z } from 'zod';
@@ -8,7 +9,7 @@ const [action,rawHost,org,project]=process.argv.slice(2);
 const hostname=normalizeHostname(rawHost||'');
 if(!['add','status','activate','deactivate'].includes(action)) throw new Error('Radnje: add, status, activate, deactivate');
 if(!process.env.DATABASE_URL) throw new Error('Nedostaje DATABASE_URL.');
-const sql=postgres(process.env.DATABASE_URL,{max:1,onnotice:()=>{}});
+const sql=postgres(process.env.DATABASE_URL,{max:1,ssl:databaseTls(process.env.DATABASE_URL),onnotice:()=>{}});
 try {
  if(action==='add') {
   const organization=z.string().uuid().parse(org), projectId=z.string().uuid().parse(project);

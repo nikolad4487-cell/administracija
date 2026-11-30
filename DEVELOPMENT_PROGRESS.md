@@ -81,3 +81,8 @@ Za nove korisnike pripremljeni su zasebni fixture identifikatori v2; stari testn
 
 ## Naziv projekta — 30.11.2026.
 Prema izričitoj korisničkoj uputi aktualni naziv aplikacije je AdmiNova, bez dodatka 360. Sučelje, metapodaci, paket i dokumentacija ažurirani su. Povijesne migracije, Storage putanje i sadržaj sintetičkih testnih datoteka ostaju kompatibilni s postojećom instalacijom. Statusi faza time nisu promijenjeni.
+
+## Vercel pristup potvrđen — 30.11.2026.
+Nakon mrežne promjene /login vraća 200 i stvarni Vercel /api/auth/login prihvaća testnog korisnika (200). Supabase Storage test ponovno prolazi cijeli tijek. Vercel /api/v1/health vraća 503 sa status/database=not_configured: DATABASE_URL nije konfiguriran u deploymentu. Time je test Next.js projektnog API-ja zaustavljen prije provjere poslovnih upita. Vercel API token/alati nisu dostupni za samostalnu izmjenu postavki. Korisnik treba u Vercelu sigurno postaviti DATABASE_URL i osigurati da CENTRAL_APP_HOSTS uključuje administracija-seven.vercel.app, zatim ponovno objaviti. Postojeće Supabase URL/key postavke za prijavu rade; nema potrebe mijenjati ih.
+
+Dodan je zajednički TLS odabir za udaljene PostgreSQL veze aplikacije i operatorskih naredbi: certifikati se provjeravaju, URI sslmode ne isključuje eksplicitnu provjeru. Samo lokalni loopback testni server dopušta razvoj bez TLS certifikata. Build/TypeScript i sigurnosne provjere konfiguracije prolaze. Faza 2 i dalje nije zatvorena dok objavljeni poslovni API ne prođe testove.

@@ -1,4 +1,5 @@
 import postgres from 'postgres';
+import {databaseTls} from '../src/lib/server/database-tls.mjs';
 import { z } from 'zod';
 async function main() {
 // Controlled operator operation. No public registration can run this command.
@@ -7,7 +8,7 @@ const user=z.string().uuid().parse(userId);
 const name=z.string().min(1).max(200).parse(organizationName);
 const project=z.string().min(1).max(200).parse(projectName);
 if(!process.env.DATABASE_URL) throw new Error('Nedostaje DATABASE_URL.');
-const sql=postgres(process.env.DATABASE_URL,{max:1,onnotice:()=>{}});
+const sql=postgres(process.env.DATABASE_URL,{max:1,ssl:databaseTls(process.env.DATABASE_URL),onnotice:()=>{}});
 try {
  await sql.begin(async tx=>{
   await tx`insert into adminpoint.profiles(id,display_name) values(${user},'Administrator') on conflict(id) do nothing`;

@@ -16,3 +16,6 @@ Naziv aplikacije promijenjen u AdmiNova: početna stranica, prijava, radni prost
 
 ## 30.11.2026. — potvrđen stvarni Storage tok
 Stvarni Supabase Storage test prošao je prijavu, prijenos/preuzimanje identičnih sintetičkih bajtova, izolaciju korisnika, zabranu isključenog modula/javnog pristupa i istek potpisane poveznice. Dodan opcijski test objavljenog Next.js API-ja; čeka dopuštenje točne Vercel domene u cloud mrežnim postavkama.
+
+### Provjera udaljene baze
+Aplikacija, migrator i operatorski alati eksplicitno provjeravaju TLS certifikat udaljenog PostgreSQL poslužitelja. Potvrđena nedostajuća Vercel DATABASE_URL postavka; poslovni API test ostaje blokiran konfiguracijom deploymenta.
