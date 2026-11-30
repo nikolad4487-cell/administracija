@@ -3,7 +3,9 @@ export type Probe = () => Promise<void>;
 export function databaseFailure(error:unknown) {
  const code=typeof error==='object'&&error!==null&&'code' in error?String(error.code):'';
  if(['28P01','28000'].includes(code))return 'authentication_failed';
- if(['SELF_SIGNED_CERT_IN_CHAIN','DEPTH_ZERO_SELF_SIGNED_CERT','UNABLE_TO_VERIFY_LEAF_SIGNATURE','CERT_HAS_EXPIRED','ERR_TLS_CERT_ALTNAME_INVALID','UNABLE_TO_GET_ISSUER_CERT_LOCALLY'].includes(code))return 'tls_verification_failed';
+ if(['SELF_SIGNED_CERT_IN_CHAIN','DEPTH_ZERO_SELF_SIGNED_CERT','UNABLE_TO_VERIFY_LEAF_SIGNATURE','UNABLE_TO_GET_ISSUER_CERT_LOCALLY'].includes(code))return 'tls_ca_untrusted';
+ if(code==='CERT_HAS_EXPIRED')return 'tls_certificate_expired';
+ if(code==='ERR_TLS_CERT_ALTNAME_INVALID')return 'tls_hostname_mismatch';
  if(['ENOTFOUND','EAI_AGAIN','ECONNREFUSED','ETIMEDOUT','CONNECT_TIMEOUT','ECONNRESET','CONNECTION_CLOSED'].includes(code))return 'connection_failed';
  if(['42P01','3F000'].includes(code))return 'schema_missing';
  if(code==='42501')return 'permission_denied';

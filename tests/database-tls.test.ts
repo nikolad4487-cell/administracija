@@ -14,3 +14,11 @@ test('postgres driver preserves explicit verification despite sslmode=disable',a
  const sql=postgres(url,{ssl:databaseTls(url)});
  try{assert.deepEqual(sql.options.ssl,{rejectUnauthorized:true});}finally{await sql.end();}
 });
+
+test('provider CA is parsed while certificate verification remains enabled',async()=>{
+ const {rootCertificates}=await import('node:tls');
+ const pem=rootCertificates[0];
+ const config=databaseTls('postgres://test:test@db.example.com/test',pem.replaceAll('\n','\\n'));
+ assert.equal(config&&config.rejectUnauthorized,true);assert.equal(config&&'ca' in config?config.ca:null,pem.trim());
+ assert.throws(()=>databaseTls('postgres://test:test@db.example.com/test','not-a-certificate'));
+});
