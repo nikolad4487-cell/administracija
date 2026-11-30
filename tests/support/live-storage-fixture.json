@@ -3,21 +3,21 @@
   "fixtures": [
     {
       "label": "A",
-      "user": "58f32a0b-f52a-4b36-8602-6b040632b29a",
-      "organization": "0e940df0-3c9a-5a43-8d2e-c5ce835f4458",
-      "project": "6b4455d2-78e6-5a69-a167-e50beaa45f55",
-      "role": "abb30015-aeb1-50b8-aa8c-d96a269a9de7",
-      "document": "b4793490-d781-54c4-80b1-d1c675e2337c",
-      "storageKey": "a5666bbb-4c27-54d6-9847-a149b6eb4c07"
+      "user": "b620e56c-d045-4ea9-a0c5-5d40783ee527",
+      "organization": "a7d2d31f-63ed-58c4-9ba0-f41f2d033821",
+      "project": "bed277bc-24ef-5b20-bf62-5b0ce5e32c38",
+      "role": "0fd7af95-887b-5176-affb-ab6bf25bf7ee",
+      "document": "d99d2dfe-11b8-5cc4-abbd-9533422b40d8",
+      "storageKey": "1e995eb0-4d15-5711-b6a7-9ef0acc190ac"
     },
     {
       "label": "B",
-      "user": "cb394f21-79f0-409a-b3eb-c93ad8abcd8b",
-      "organization": "2acfa6fd-6923-523a-a9d5-178b6121e84a",
-      "project": "768898db-0e03-5992-a98e-1cc09982b1a1",
-      "role": "80c69838-e179-5c06-8c03-995893a7c44f",
-      "document": "5fc8bcac-42aa-59a7-804a-53c087c55e1b",
-      "storageKey": "bdc94de9-7c2e-537a-adf1-1907a93a66ae"
+      "user": "7d817a36-5642-453d-92d2-23ee67280e40",
+      "organization": "baa8c6d3-9386-5df2-be85-28d55bb01691",
+      "project": "d20064d8-af93-5aba-b247-7c320d6a4d5c",
+      "role": "bdc7e652-e910-50af-99e4-fcf4b907b275",
+      "document": "e52ac380-8193-5c68-b195-8a073d65cf6f",
+      "storageKey": "35f56ed1-9047-5248-b340-64aa1dd1ff37"
     }
   ]
 }
