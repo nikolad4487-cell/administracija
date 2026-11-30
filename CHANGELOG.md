@@ -22,3 +22,6 @@ Aplikacija, migrator i operatorski alati eksplicitno provjeravaju TLS certifikat
 
 ### Pristup bazi i ograničenoj runtime ulozi
 Potvrđen Vercel TLS/DB health 200. Projektni API sada koristi HTTP authority iza deployment adaptera. Izdvojena sigurnosna dijagnostika runtime_role_denied i pripremljen ponovljiv operatorski SET ROLE popravak, s regresijskim PostgreSQL testom bez superuser/bypassrls za aplikacijsku ulogu.
+
+## Završna provjera infrastrukturnog opsega faze 2 — 30.11.2026.
+Stvarni objavljeni Next.js/Auth/PostgreSQL/Storage tok prošao je izolaciju projekata, upload/finalizaciju, preuzimanje identičnih bajtova i tenant/modul zabrane. Dodano sigurno javno personaliziranje prijave za aktivne verificirane domene (naziv, opis, hex boja). Faza 3 ostaje djelomična; nema tvrdnje o dovršenosti poslovnih modula ili cijele sigurnosne revizije.

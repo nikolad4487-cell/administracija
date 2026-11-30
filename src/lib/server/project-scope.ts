@@ -25,3 +25,11 @@ export async function scopedProjects(tx:postgres.TransactionSql,request:Request,
 export async function scopedProject(tx:postgres.TransactionSql,request:Request,id:string) {
  const [project]=await scopedProjects(tx,request,id);return project;
 }
+
+// Deliberately public branding only: verified host + active project, never business data.
+// This query uses the operator connection because no user identity exists before login.
+export async function publicLoginBranding(tx:postgres.TransactionSql,hostname:string) {
+ const host=normalizeHostname(hostname);
+ const [project]=await tx`select p.name,p.login_branding from adminpoint.projects p join adminpoint.domains d on d.project_id=p.id and d.organization_id=p.organization_id where d.hostname=${host} and d.active and d.verified_at is not null and p.status='active' limit 1`;
+ return project;
+}

@@ -19,3 +19,6 @@ Aktualna ograničena prijava i sigurnost kolačića/Origin provjera: docs/LOGIN.
 Health provjera razlikuje samo fiksne kategorije DB neuspjeha (authentication_failed, tls_ca_untrusted, tls_certificate_expired, tls_hostname_mismatch, connection_failed, schema_missing, permission_denied, database_missing, database_unavailable). Ne vraća izvornu poruku, SQL upit, host, korisničko ime, lozinku ili stack trace. Testovi provjeravaju redakciju i nepoznate kodove. Te kategorije služe provjeri konfiguracije deploymenta, ne zamjenjuju funkcionalne testove.
 
 Autenticirani projektni API može vratiti i fiksne kategorije runtime_role_denied / request_domain_invalid / central_domains_invalid. Ne izlaže izvorni SQL, poruke, lozinke ili tokene. SQL operatorski popravak ograničava se na SET pristup postojećoj NOLOGIN/NOBYPASSRLS ulozi, bez automatskog nasljeđivanja u PG16+. App promet i dalje ide kroz RLS; operatorska uloga mora biti provjerena prije primjene.
+
+
+Aktualizacija 30.11.2026.: stvarni objavljeni Next.js test sada prolazi vlastite projektne popise, upload/finalizaciju, identične preuzete bajtove te tenant/modul zabrane. Health je ready/connected; CA i SET ROLE grant su primijenjeni. Povijesni navodi iznad o tim blokadama više nisu aktualni. Detalji i granice su u DEVELOPMENT_PROGRESS.md.

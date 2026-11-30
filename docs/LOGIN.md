@@ -12,3 +12,6 @@ POST /api/auth/logout provjerava Origin, briše lokalni cookie i vraća korisnik
 Lokalno se provjeravaju /login, anonimna zabrana /workspace, Origin/CSRF odbijanje, neispravan/prevelik payload i HttpOnly/SameSite odjava. Produkcijska izgradnja i TypeScript trebaju proći. Pozitivan stvarni login zasad je blokiran jer obje spremljene kombinacije testnog e-maila i lozinke vraćaju invalid_credentials; korisnik je odgodio ispravak. Lozinke se ne zapisuje niti šalje u chat. Dok korisnik ne ispravi podatke, stranica legitimno prikazuje pogrešku prijave; ne uklanjati provjeru vjerodajnica.
 
 Aktualizacija 30.11.2026.: nakon dodavanja novih računa obje stvarne Supabase prijave uspjele su. Provjeren je i lokalni Next.js login endpoint, sigurni cookie i zaštićeni /workspace za oba korisnika. Prethodni zapis o invalid_credentials odnosi se na stare spremljene račune. Vercel deployment i poslovna članstva nisu time provjereni; novi UID-ovi zahtijevaju ažuriranu pripremu testnih podataka.
+
+
+Aktualizacija 30.11.2026.: stvarni objavljeni Next.js test sada prolazi vlastite projektne popise, upload/finalizaciju, identične preuzete bajtove te tenant/modul zabrane. Health je ready/connected; CA i SET ROLE grant su primijenjeni. Povijesni navodi iznad o tim blokadama više nisu aktualni. Detalji i granice su u DEVELOPMENT_PROGRESS.md.

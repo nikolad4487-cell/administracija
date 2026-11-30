@@ -35,3 +35,6 @@ U Supabase projektu preuzeti **CA certificate** (.crt). U Vercel Environment Var
 Ako health radi, a autenticirani projektni API vraća runtime_role_denied, login iz DATABASE_URL nema pravo prebacivanja na adminpoint_user. U razvojnom Supabase SQL Editoru kao postgres (za standardni postgres pooler login) pokrenuti docs/sql/repair-runtime-role.sql. Očekuje se runtime_role_switch_allowed=true. Nije potreban redeploy za promjenu DB granta. Za zaseban runtime login operator treba dodijeliti adminpoint_user tom točnom loginu s SET TRUE i INHERIT FALSE (PG16+); ne dodjeljivati anon/authenticated/service_role korisničkim računima. Ne uključivati SUPERUSER/BYPASSRLS i ne uklanjati SET LOCAL ROLE iz aplikacije.
 
 SQL popravak je operatorska konfiguracija uloge, ne promjena migracija ili reset poslovnih tablica. Primjena u pravom Supabase projektu još čeka korisničku potvrdu. Lokalni test provjerava stvarnu zabranu prije granta i uspjeh nakon granta pod ograničenim session_user kontekstom, uz rollback testnih uloga.
+
+
+Aktualizacija 30.11.2026.: stvarni objavljeni Next.js test sada prolazi vlastite projektne popise, upload/finalizaciju, identične preuzete bajtove te tenant/modul zabrane. Health je ready/connected; CA i SET ROLE grant su primijenjeni. Povijesni navodi iznad o tim blokadama više nisu aktualni. Detalji i granice su u DEVELOPMENT_PROGRESS.md.

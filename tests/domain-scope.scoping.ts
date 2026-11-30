@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import postgres from 'postgres';
-import {scopedProject,scopedProjects} from '../src/lib/server/project-scope';
+import {scopedProject,scopedProjects,publicLoginBranding} from '../src/lib/server/project-scope';
 const url=process.env.TEST_DATABASE_URL;
 if(!url||!new URL(url).pathname.endsWith('_test'))throw new Error('Potreban je zasebni TEST_DATABASE_URL s nastavkom _test.');
 const sql=postgres(url,{max:1,onnotice:()=>{}});
@@ -25,6 +25,16 @@ test('project domain scope and RLS against PostgreSQL',async t=>{
   await t.test('unknown, unverified and inactive domains denied',async()=>{for(const host of ['unknown.test.example','pending.test.example','inactive.test.example'])assert.equal(await scopedProject(tx,new Request('https://'+host),p),undefined);});
   await t.test('project ID and forwarded hostname cannot switch domain',async()=>{assert.equal(await scopedProject(tx,new Request('https://foreign.test.example',{headers:{'x-forwarded-host':'active.test.example'}}),p),undefined);assert.equal(await scopedProject(tx,new Request('https://active.test.example'),q),undefined);});
   await t.test('verified domain does not grant membership',async()=>{assert.equal((await scopedProjects(tx,new Request('https://foreign.test.example'))).length,0);});
+  await t.test('public login branding only resolves verified active domains',async()=>{
+   await tx`reset role`;
+   await tx`update adminpoint.projects set login_branding='{"title":"Testni ured","accent":"#345678","private":"must not render"}' where id=${p}`;
+   assert.equal((await publicLoginBranding(tx,'active.test.example'))?.name,'Allowed');
+   for(const host of ['unknown.test.example','pending.test.example','inactive.test.example'])assert.equal(await publicLoginBranding(tx,host),undefined);
+   await tx`update adminpoint.projects set status='archived' where id=${p}`;
+   assert.equal(await publicLoginBranding(tx,'active.test.example'),undefined);
+   await tx`update adminpoint.projects set status='active' where id=${p}`;
+   await tx`set local role adminpoint_user`;
+  });
   await t.test('membership revocation immediately removes domain access',async()=>{await tx`reset role`;await tx`update adminpoint.memberships set active=false where user_id=${user}`;await tx`set local role adminpoint_user`;assert.equal(await scopedProject(tx,new Request('https://active.test.example'),p),undefined);});
   throw new Error('rollback_domain_scope');
  }).catch(e=>{if(e.message!=='rollback_domain_scope')throw e;});}
