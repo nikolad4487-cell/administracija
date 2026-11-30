@@ -27,20 +27,24 @@ async function signed(token,f,seconds=60) {
  const url=new URL('/storage/v1'+data.signedURL,base);assert.equal(url.origin,base.origin);return url;
 }
 async function download(url){return fetch(url,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});}
+let stage='prijava korisnika A';
 try {
- const [a,b]=config.fixtures;const tokenA=await login(a),tokenB=await login(b);
+ const [a,b]=config.fixtures;const tokenA=await login(a);stage='prijava korisnika B';const tokenB=await login(b);
  console.log('Prijava dvaju testnih korisnika i podudaranje UID-a: prošli.');
+ stage='prijenos i preuzimanje A';
  const uploaded=await request(`/storage/v1/object/${bucket}/${path(a)}`,tokenA,{method:'POST',headers:{'content-type':'text/plain','x-upsert':'false'},body:config.payload});
  if(!uploaded.ok){let code;try{code=(await uploaded.json()).statusCode;}catch{}assert.ok(uploaded.status===409||String(code)==='409','Upload A nije uspio.');}
  const url=await signed(tokenA,a);const content=await download(url);assert.equal(content.status,200);assert.equal(await content.text(),config.payload);
  console.log('Upload A i identični preuzeti sintetički bajtovi: prošli.');
+ stage='izolacija organizacija i modula';
  const cross=await request(`/storage/v1/object/sign/${bucket}/${path(a)}`,tokenB,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({expiresIn:60})});denied(cross,'B smije pristupiti dokumentu A.');
  const uploadB=await request(`/storage/v1/object/${bucket}/${path(b)}`,tokenB,{method:'POST',headers:{'content-type':'text/plain','x-upsert':'false'},body:config.payload});denied(uploadB,'Isključeni modul B dopušta upload.');
  const publicRead=await request(`/storage/v1/object/public/${bucket}/${path(a)}`,null);denied(publicRead,'Privatni objekt je javno dostupan.');
  console.log('Pristup B dokumentu A, upload s ugašenim modulom i javni URL: odbijeni.');
+ stage='istek potpisane poveznice';
  const short=await signed(tokenA,a,1);
  await new Promise(resolve=>setTimeout(resolve,3000));
  const expired=await download(short);denied(expired,'Istekla poveznica još radi.');
  console.log('Istek kratke potpisane poveznice: potvrđen. Live Storage test prošao.');
  console.log('Sintetički objekt A zadržan je u privatnom spremniku; metadata ostaje pending za ovaj izravni Storage test. Nije testiran Next.js API preko udaljene DB veze.');
-} catch {console.error('Live Storage provjera nije prošla. Provjerite postavke i pripremni SQL; tajne i odgovori servisa nisu ispisani.');process.exitCode=1;}
+} catch {console.error('Live Storage provjera nije prošla. Korak: '+stage+'. Provjerite postavke i pripremni SQL; tajne i odgovori servisa nisu ispisani.');process.exitCode=1;}

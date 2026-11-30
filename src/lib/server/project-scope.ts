@@ -1,9 +1,19 @@
 import 'server-only';
 import type postgres from 'postgres';
 import { normalizeHostname } from './domains';
-export async function scopedProject(tx:postgres.TransactionSql,request:Request,id:string) {
+// The deployment request URL supplies the host; never use a client-selected project/forwarded host.
+export function requestScope(request:Request) {
  const hostname=normalizeHostname(new URL(request.url).hostname);
  const central=(process.env.CENTRAL_APP_HOSTS||'').split(',').filter(Boolean).map(normalizeHostname).includes(hostname);
- const [project]=await tx`select p.id,p.organization_id from adminpoint.projects p where p.id=${id} and (${central} or exists(select 1 from adminpoint.domains d where d.project_id=p.id and d.organization_id=p.organization_id and d.hostname=${hostname} and d.active and d.verified_at is not null))`;
- return project;
+ return {hostname,central};
+}
+export async function scopedProjects(tx:postgres.TransactionSql,request:Request,id?:string) {
+ const {hostname,central}=requestScope(request);
+ return await tx`select p.id,p.organization_id,p.name,p.description,p.business_type,p.mode,p.currency,p.language,p.timezone from adminpoint.projects p
+ where (${id??null}::uuid is null or p.id=${id??null}::uuid)
+ and (${central} or exists(select 1 from adminpoint.domains d where d.project_id=p.id and d.organization_id=p.organization_id and d.hostname=${hostname} and d.active and d.verified_at is not null))
+ order by p.name,p.id limit 100`;
+}
+export async function scopedProject(tx:postgres.TransactionSql,request:Request,id:string) {
+ const [project]=await scopedProjects(tx,request,id);return project;
 }
