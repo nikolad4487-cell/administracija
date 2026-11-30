@@ -1,4 +1,4 @@
--- AdminPoint 360: development project installation via Supabase SQL Editor.
+-- AdmiNova: development project installation via Supabase SQL Editor.
 -- Generated from migrations; regenerate with npm run db:export-sql.
 -- No credentials. No DROP, TRUNCATE or modification of other applications.
 -- Run the ENTIRE file as the postgres operator in a separate development project.

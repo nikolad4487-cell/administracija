@@ -9,5 +9,5 @@ export default async function Workspace() {
  let user:string|null=null;
  try{user=await authenticatedUser(new Request('https://session.internal',{headers:{authorization:'Bearer '+token}}));}catch{}
  if(!user)redirect('/login');
- return <main className="login-shell"><section className="login-card"><p className="eyebrow">ADMINPOINT 360</p><h1>Prijava je<br/><em>uspješna.</em></h1><p className="intro">Vaš korisnički račun je potvrđen. Prikaz organizacija i poslovnih modula još je u razvoju. Prijava sama ne dodjeljuje dodatne ovlasti.</p><form method="post" action="/api/auth/logout"><button className="button" type="submit">Odjavi se</button></form></section></main>;
+ return <main className="login-shell"><section className="login-card"><p className="eyebrow">ADMINOVA</p><h1>Prijava je<br/><em>uspješna.</em></h1><p className="intro">Vaš korisnički račun je potvrđen. Prikaz organizacija i poslovnih modula još je u razvoju. Prijava sama ne dodjeljuje dodatne ovlasti.</p><form method="post" action="/api/auth/logout"><button className="button" type="submit">Odjavi se</button></form></section></main>;
 }

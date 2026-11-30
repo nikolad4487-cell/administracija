@@ -1,4 +1,4 @@
-# AdminPoint 360
+# AdmiNova
 Samostalna poslovna platforma. Trenutno se implementira faza 1; nije dovršen ERP/CRM.
 
 ## Razvoj

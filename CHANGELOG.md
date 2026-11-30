@@ -10,3 +10,6 @@ Upload s ograničenim streamom i validacijom, 60-sekundno potpisivanje preuziman
 
 ## 30.11.2026. — domene i pristup prijavi
 Zajednički domain scope i novi PostgreSQL regresijski testovi; rotacija verifikacijskog tokena pri deaktivaciji. Na izričit zahtjev dodani /login, stvarna Supabase password prijava, ograničena HttpOnly sesija, /workspace potvrda i lokalna odjava. Faza 2 ostaje otvorena zbog neuspjele prijave testnih računa.
+
+## 30.11.2026. — novi naziv AdmiNova
+Naziv aplikacije promijenjen u AdmiNova: početna stranica, prijava, radni prostor, naslov preglednika, paket i dokumentacija. Postojeći tehnički DB identifikatori i nepromjenjive migracije zadržani su radi kompatibilnosti već instaliranih baza.

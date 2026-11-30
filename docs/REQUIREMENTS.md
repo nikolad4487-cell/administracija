@@ -1,3 +1,5 @@
+> Aktualni naziv projekta je **AdmiNova** (prema naknadnoj korisničkoj uputi). Ispod je sačuvan izvorni zahtjev.
+
 # ADMINPOINT 360 – CENTRALIZIRANI ADMINISTRATIVNO-POSLOVNI SUSTAV
 
 Želim da od početka izradiš potpuno novu, zasebnu, modernu, profesionalnu i sveobuhvatnu web-aplikaciju za administraciju poslovanja pod nazivom **AdminPoint 360**.

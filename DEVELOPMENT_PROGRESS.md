@@ -72,3 +72,6 @@ Prijava — završna lokalna provjera ovog nastavka: 12 jediničnih testova pro�
 Oba nova računa uspješno su prijavljena na stvarni Supabase Auth. Dobiveni novi UID-ovi ažurirani su u testnom manifestu i SQL pripremi. Provjerena je i prijava obaju korisnika kroz lokalni Next.js /api/auth/login, HttpOnly/Secure cookie i zaštićena potvrda /workspace koja ponovno verificira token na Supabaseu. To je pozitivna autentifikacijska provjera, ne dokaz pristupa poslovnim podacima ili produkcijskog Vercel deploymenta.
 
 Za nove korisnike pripremljeni su zasebni fixture identifikatori v2; stari testni projekti, članstva i Auth računi nisu mijenjani. Lokalni Storage contract suite, uključujući ponovljivost nove SQL pripreme: 12/12 prošlo. Stvarni Storage test autentificirao je oba nova UID-a, ali nije prošao korak prijenosa/preuzimanja A. Ažurirani docs/sql/prepare-storage-live-test.sql još treba izvršiti u razvojnom Supabase projektu. Faza 2 ostaje otvorena dok stvarni Storage i preostali projektni API testovi ne prođu.
+
+## Naziv projekta — 30.11.2026.
+Prema izričitoj korisničkoj uputi aktualni naziv aplikacije je AdmiNova, bez dodatka 360. Sučelje, metapodaci, paket i dokumentacija ažurirani su. Povijesne migracije, Storage putanje i sadržaj sintetičkih testnih datoteka ostaju kompatibilni s postojećom instalacijom. Statusi faza time nisu promijenjeni.
