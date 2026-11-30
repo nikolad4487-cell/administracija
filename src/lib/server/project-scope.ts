@@ -1,11 +1,19 @@
 import 'server-only';
 import type postgres from 'postgres';
 import { normalizeHostname } from './domains';
-// The deployment request URL supplies the host; never use a client-selected project/forwarded host.
+// Host is the HTTP authority; deployment adapters may use localhost internally.
+// Client-supplied forwarding headers and project IDs never select the trusted hostname.
 export function requestScope(request:Request) {
- const hostname=normalizeHostname(new URL(request.url).hostname);
- const central=(process.env.CENTRAL_APP_HOSTS||'').split(',').filter(Boolean).map(normalizeHostname).includes(hostname);
- return {hostname,central};
+ let hostname:string;
+ try {
+  const url=new URL(request.url),authority=request.headers.get('host')||url.host;
+  if(/[\s/@\\?#]/.test(authority))throw new Error();
+  hostname=normalizeHostname(new URL(`${url.protocol}//${authority}`).hostname);
+ }catch{throw Object.assign(new Error('Invalid request domain'),{code:'DOMAIN_HOST_INVALID'});}
+ try {
+  const central=(process.env.CENTRAL_APP_HOSTS||'').split(',').map(s=>s.trim()).filter(Boolean).map(normalizeHostname).includes(hostname);
+  return {hostname,central};
+ }catch{throw Object.assign(new Error('Invalid central domain configuration'),{code:'DOMAIN_CONFIGURATION_INVALID'});}
 }
 export async function scopedProjects(tx:postgres.TransactionSql,request:Request,id?:string) {
  const {hostname,central}=requestScope(request);

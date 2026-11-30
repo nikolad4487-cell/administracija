@@ -20,6 +20,7 @@ test('project domain scope and RLS against PostgreSQL',async t=>{
   await tx`select set_config('adminpoint.user_id',${user},true)`;await tx`set local role adminpoint_user`;
   process.env.CENTRAL_APP_HOSTS='central.test.example';
   await t.test('central domain only lists assigned projects',async()=>{assert.deepEqual((await scopedProjects(tx,new Request('https://central.test.example'))).map(r=>r.id),[p]);});
+  await t.test('deployment adapter HTTP Host is respected without forwarding headers',async()=>{assert.equal((await scopedProject(tx,new Request('https://localhost',{headers:{host:'active.test.example','x-forwarded-host':'foreign.test.example'}}),p))?.id,p);});
   await t.test('verified domain resolves allowed project',async()=>{assert.equal((await scopedProject(tx,new Request('https://active.test.example'),p))?.id,p);});
   await t.test('unknown, unverified and inactive domains denied',async()=>{for(const host of ['unknown.test.example','pending.test.example','inactive.test.example'])assert.equal(await scopedProject(tx,new Request('https://'+host),p),undefined);});
   await t.test('project ID and forwarded hostname cannot switch domain',async()=>{assert.equal(await scopedProject(tx,new Request('https://foreign.test.example',{headers:{'x-forwarded-host':'active.test.example'}}),p),undefined);assert.equal(await scopedProject(tx,new Request('https://active.test.example'),q),undefined);});
