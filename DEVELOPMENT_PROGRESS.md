@@ -1,12 +1,12 @@
 # Napredak razvoja
 
-Ažurirano: 29.11.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md.
+Ažurirano: 30.11.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md.
 
 | Faza | Opis | Status |
 |---|---|---|
 | 1 | Kreiranje novog projekta | testirano (temelji) |
 | 2 | Centralizirana arhitektura i baza podataka | u izradi |
-| 3 | Autentifikacija i korisničko sučelje | nije započeto |
+| 3 | Autentifikacija i korisničko sučelje | u izradi — samo prijava, po naknadnom zahtjevu |
 | 4 | Superadministracija i modularni sustav | nije započeto |
 | 5 | CRM i poslovna administracija | nije započeto |
 | 6 | ERP, financije i poslovanje | nije započeto |
@@ -58,3 +58,12 @@ Korisnik je potvrdio izvršavanje SQL nadogradnje. Auth settings ponovljeno vra�
 
 ## Testni korisnici i priprema stvarnog Storage testa — 30.11.2026.
 Korisnik je potvrdio svih osam true rezultata read-only SQL provjere. Dostavio je dva User UID-a. Pripremljena je zasebna transakcijska SQL fixture skripta koja provjerava potvrđene Auth račune i stvara dvije označene testne organizacije, projekte i ograničena članstva (A documents enabled, B disabled). Ponovljivost provjerena je lokalno; Storage SQL contract suite sada ima 11 provjera + roditeljski test (12/12 prošlo). Dodana je live Storage skripta; nije izvršena jer sigurne varijable za prijavu testnih računa još nisu postavljene. SQL pripremu korisnik tek treba primijeniti. Faza 2 nije završena i faza 3 nije započeta.
+
+## Aktualni nastavak — 30.11.2026.
+Ponovna stvarna provjera oba testna računa vraća HTTP 400 / invalid_credentials. Korisnik je odgodio ispravak i izričito zatražio pristup stranici za prijavu. Zbog tog naknadnog zahtjeva implementirana je ograničena prijava iz faze 3 prije zatvaranja provjera faze 2. To nije odobrenje za proglašavanje faza završenima.
+
+Faza 2: zajednički poslužiteljski projektni/domain scope za popis i datoteke; 6 domena/RLS regresijskih provjera + roditeljski test prošli. Deaktivacija rotira TXT token i zaustavlja zakašnjelu aktivaciju starim tokenom; stvarni CLI add/deactivate provjeren na lokalnoj sintetičkoj bazi. Ponovno prošli tenant suite 17/17, Storage contract 12/12, jedinični testovi, build i TypeScript. Live Storage ostaje neizvršen zbog pogrešnih pristupnih podataka.
+
+Prijava: /login, JSON password endpoint prema Supabaseu, origin/CSRF provjera, ograničen stream do 4096 bajtova, host-only HttpOnly sesijski cookie (Secure/__Host- u produkciji), zaštićena potvrda /workspace i lokalna odjava. Ne postoje demo prijava ni zaobilaženje ovlasti. Nema refresh sesija, globalne odjave, recovery/MFA/registracije ili poslovne nadzorne ploče. Vidi docs/LOGIN.md.
+
+Prijava — završna lokalna provjera ovog nastavka: 12 jediničnih testova prošlo; build i TypeScript prošli. Produkcijski HTTP smoke potvrdio /login 200, anonimni /workspace redirect na /login, odbijanje stranog Origina, odbijanje neispravnog/prevelikog zahtjeva i lokalnu odjavu s HttpOnly/SameSite kolačićem. Pozitivan Supabase login i stvarni Storage i dalje nisu prošli: testni računi vraćaju invalid_credentials, a korisnik je odgodio njihov ispravak.

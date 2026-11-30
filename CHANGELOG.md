@@ -7,3 +7,6 @@ Dodan privatni multi-tenant model s RLS-om, ovlastima, domenama i auditom. API z
 
 ### Privatna pohrana — nastavak faze 2
 Upload s ograničenim streamom i validacijom, 60-sekundno potpisivanje preuzimanja, privatni Supabase Storage SQL/RLS, nepromjenjivi identitet dokumenta, SQL Editor nadogradnja i testovi izolacije. Nema produkcijske objave ni potvrđenog live Storage testa.
+
+## 30.11.2026. — domene i pristup prijavi
+Zajednički domain scope i novi PostgreSQL regresijski testovi; rotacija verifikacijskog tokena pri deaktivaciji. Na izričit zahtjev dodani /login, stvarna Supabase password prijava, ograničena HttpOnly sesija, /workspace potvrda i lokalna odjava. Faza 2 ostaje otvorena zbog neuspjele prijave testnih računa.

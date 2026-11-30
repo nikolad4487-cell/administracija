@@ -20,3 +20,5 @@ Lokalno je provjereno prvo i ponovljeno izvršavanje izvoza na zasebnoj PostgreS
 
 
 Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnja: docs/sql/supabase-storage-setup.sql (uključuje 0004 i privatne Storage politike). Lokalno testirano; na stvarnom Supabase projektu primjena i end-to-end provjera još nisu potvrđene.
+
+Prijavna stranica je /login na deployment domeni. Supabase URL i publishable ključ moraju biti postavljeni i u Vercelu; cloud varijable nisu automatski prenesene. Vidi docs/LOGIN.md. Objava na Vercelu nije potvrđena samo Git pushom.
