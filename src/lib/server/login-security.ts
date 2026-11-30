@@ -9,3 +9,5 @@ export function sameOrigin(request:Request) {
  return origin===target.origin;
 }
 export const SESSION_COOKIE=process.env.NODE_ENV==='production'?'__Host-ap360-session':'ap360-session';
+
+export const REFRESH_COOKIE=process.env.NODE_ENV==='production'?'__Host-ap360-refresh':'ap360-refresh';

@@ -22,3 +22,6 @@ Autenticirani projektni API može vratiti i fiksne kategorije runtime_role_denie
 
 
 Aktualizacija 30.11.2026.: stvarni objavljeni Next.js test sada prolazi vlastite projektne popise, upload/finalizaciju, identične preuzete bajtove te tenant/modul zabrane. Health je ready/connected; CA i SET ROLE grant su primijenjeni. Povijesni navodi iznad o tim blokadama više nisu aktualni. Detalji i granice su u DEVELOPMENT_PROGRESS.md.
+
+
+Faza 3 u pripremi: cookie mutacije zahtijevaju same-origin provjeru, profili i sesije imaju vlastite kolumne/RLS; JWT i refresh cookieji su HttpOnly i host-only. Registry sprječava obnavljanje opozvanih registriranih app sesija, cutoff odbija stare verificirane JWT-ove. MFA verified faktor zahtijeva AAL2; potpuni MFA UI nije dovršen. Detalji i granice globalne provider odjave: docs/PHASE_3.md. Nova DB migracija mora prethoditi objavi novog koda.

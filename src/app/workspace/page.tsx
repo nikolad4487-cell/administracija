@@ -1,13 +1,31 @@
-import {cookies} from 'next/headers';
-import {redirect} from 'next/navigation';
-import {SESSION_COOKIE} from '@/lib/server/login-security';
-import {authenticatedUser} from '@/lib/server/tenant';
+import {cookies,headers} from 'next/headers';
+import {redirect,notFound,unstable_rethrow} from 'next/navigation';
+import {REFRESH_COOKIE} from '@/lib/server/login-security';
+import {cookieIdentity} from '@/lib/server/cookie-identity';
+import {withTenant} from '@/lib/server/tenant';
+import {scopedProjects} from '@/lib/server/project-scope';
+import Workspace from './workspace';
 export const dynamic='force-dynamic';
-export default async function Workspace() {
- const token=(await cookies()).get(SESSION_COOKIE)?.value;
- if(!token)redirect('/login');
- let user:string|null=null;
- try{user=await authenticatedUser(new Request('https://session.internal',{headers:{authorization:'Bearer '+token}}));}catch{}
- if(!user)redirect('/login');
- return <main className="login-shell"><section className="login-card"><p className="eyebrow">ADMINOVA</p><h1>Prijava je<br/><em>uspješna.</em></h1><p className="intro">Vaš korisnički račun je potvrđen. Prikaz organizacija i poslovnih modula još je u razvoju. Prijava sama ne dodjeljuje dodatne ovlasti.</p><form method="post" action="/api/auth/logout"><button className="button" type="submit">Odjavi se</button></form></section></main>;
+async function loadWorkspace({searchParams}:{searchParams:Promise<{project?:string}>}){
+ const identity=await cookieIdentity();
+ if(!identity){if((await cookies()).get(REFRESH_COOKIE))redirect('/session');redirect('/login');}
+ const host=(await headers()).get('host')||'';
+ const request=new Request('https://'+host,{headers:{host}});
+ const projectId=(await searchParams).project;
+ const data=await withTenant(identity.id,async tx=>{
+  const projects=await scopedProjects(tx,request);
+  const selected=projectId?projects.find(p=>p.id===projectId):projects[0];
+  if(projectId&&!selected)notFound();
+  const [profile]=await tx`select id,display_name from adminpoint.profiles where id=${identity.id}`;
+  const organizations=await tx`select id,name from adminpoint.organizations order by name`;
+  const notifications=selected?await tx`select id,message,read_at from adminpoint.notifications where project_id=${selected.id} order by id desc limit 30`:[];
+  const modules=selected?await tx`select m.code,m.name from adminpoint.modules m join adminpoint.enabled_modules e on e.module_code=m.code where e.project_id=${selected.id} and e.enabled order by m.name`:[];
+  const events=await tx`select id,kind,created_at from adminpoint.auth_events where user_id=${identity.id} order by created_at desc limit 10`;
+  return {projects,selected,profile,organizations,notifications,modules,events};
+ });
+ return <Workspace data={JSON.parse(JSON.stringify(data))}/>;
+}
+
+export default async function Page(props:{searchParams:Promise<{project?:string}>}){
+ try{return await loadWorkspace(props);}catch(error){unstable_rethrow(error);throw new Error('Radni prostor trenutačno nije dostupan.');}
 }

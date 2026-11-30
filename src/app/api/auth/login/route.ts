@@ -1,6 +1,9 @@
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
-import {sameOrigin,SESSION_COOKIE} from '@/lib/server/login-security';
+import {tokenSessionId,mfaSatisfied} from '@/lib/server/session-policy';
+import {withTenant} from '@/lib/server/tenant';
+import {sessionSchema,setSession} from '@/lib/server/session-cookies';
+import {sameOrigin} from '@/lib/server/login-security';
 export const dynamic='force-dynamic';
 export async function POST(request:Request) {
  const headers={'Cache-Control':'no-store'};
@@ -21,10 +24,22 @@ export async function POST(request:Request) {
  try {
   const url=new URL('/auth/v1/token?grant_type=password',base);if(url.protocol!=='https:')throw new Error();
   const response=await fetch(url,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(credentials),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
+  if(response.status>=500)return fail('Usluga prijave trenutačno nije dostupna.',503);
   if(!response.ok)return fail(response.status===429?'Previše pokušaja. Pokušajte kasnije.':'E-mail ili lozinka nisu ispravni, ili račun nije potvrđen.',response.status===429?429:401);
-  const session=z.object({access_token:z.string().min(1),expires_in:z.number().positive(),user:z.object({id:z.string().uuid()})}).parse(await response.json());
-  const result=NextResponse.json({ok:true},{headers});
-  result.cookies.set(SESSION_COOKIE,session.access_token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:Math.min(session.expires_in,3600)});
-  return result;
+  const provider=await response.json();
+  const session=sessionSchema.parse(provider);
+  if(!mfaSatisfied(provider.user,session.access_token))return fail('Račun zahtijeva dvofaktorsku provjeru. Dovršetak MFA prijave još nije dostupan.',403);
+  const profile=await withTenant(session.user.id,async tx=>{
+   await tx`insert into adminpoint.profiles(id,display_name) values(${session.user.id},'Korisnik') on conflict(id) do nothing`;
+   const [p]=await tx`select id from adminpoint.profiles where id=${session.user.id}`;
+   if(p){
+    const sid=tokenSessionId(session.access_token);if(!sid)throw new Error('missing_session_id');
+    await tx`insert into adminpoint.auth_sessions(id,user_id) values(${sid},${session.user.id}) on conflict(id) do nothing`;
+    await tx`insert into adminpoint.auth_events(user_id,kind) values(${session.user.id},'signed_in')`;
+   }
+   return p;
+  });
+  if(!profile)return fail('Račun nije dostupan.',403);
+  return setSession(NextResponse.json({ok:true},{headers}),session);
  }catch{return fail('Usluga prijave trenutačno nije dostupna.',503);}
 }

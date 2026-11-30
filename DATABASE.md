@@ -18,3 +18,6 @@ Testovi: koristiti isključivo zasebnu bazu naziva koji završava `_test`, primi
 
 
 Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnja: docs/sql/supabase-storage-setup.sql (uključuje 0004 i privatne Storage politike). Lokalno testirano; na stvarnom Supabase projektu primjena i end-to-end provjera još nisu potvrđene.
+
+
+0005_auth_sessions.sql dodaje profiles.sessions_revoked_before, own display_name INSERT/UPDATE kolumne/RLS, auth_events, auth_sessions i ograničene SECURITY DEFINER funkcije vlastite/globalne revokacije. Nema javnih admin grantova ni automatskog članstva. Detalji: docs/PHASE_3.md.

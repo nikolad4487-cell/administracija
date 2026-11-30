@@ -25,3 +25,6 @@ Potvrđen Vercel TLS/DB health 200. Projektni API sada koristi HTTP authority iz
 
 ## Završna provjera infrastrukturnog opsega faze 2 — 30.11.2026.
 Stvarni objavljeni Next.js/Auth/PostgreSQL/Storage tok prošao je izolaciju projekata, upload/finalizaciju, preuzimanje identičnih bajtova i tenant/modul zabrane. Dodano sigurno javno personaliziranje prijave za aktivne verificirane domene (naziv, opis, hex boja). Faza 3 ostaje djelomična; nema tvrdnje o dovršenosti poslovnih modula ili cijele sigurnosne revizije.
+
+## Faza 3 — pripremljen prvi dio
+Radni prostor s pravim projektima i obavijestima, profil, teme, HttpOnly refresh sesije, registar/opoziv, auth događaji i promjena lozinke s ponovnom provjerom. Lokalni sigurnosni i integracijski testovi prošli; nova objava čeka SQL 0005. Ostatak faze 3 nije proglašen završenim.

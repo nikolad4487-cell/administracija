@@ -6,7 +6,7 @@ Ažurirano: 30.11.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi
 |---|---|---|
 | 1 | Kreiranje novog projekta | testirano |
 | 2 | Centralizirana arhitektura i baza podataka | implementirano i testirano — infrastrukturni opseg |
-| 3 | Autentifikacija i korisničko sučelje | u izradi — osnovna prijava na naknadni zahtjev |
+| 3 | Autentifikacija i korisničko sučelje | u izradi — sesije, profil i radni prostor pripremljeni; čeka SQL 0005 |
 | 4 | Superadministracija i modularni sustav | nije započeto |
 | 5 | CRM i poslovna administracija | nije započeto |
 | 6 | ERP, financije i poslovanje | nije započeto |
@@ -44,3 +44,10 @@ Završni `APP_TEST_URL=https://administracija-seven.vercel.app NODE_USE_ENV_PROX
 Nisu korišteni stvarni poslovni podaci, poruke, plaćanja ili baze drugih aplikacija. Sintetički objekt za izravni Storage test namjerno je zadržan s pending metapodacima; jedan Next.js sintetički dokument ostaje available za operatorsko čišćenje. Ne brisati Storage metapodatke direktnim SQL-om.
 
 Stvarni DNS/TLS onboarding nove prilagođene domene nije izvršen niti su DNS zapisi mijenjani. Host/RLS i javni branding provjereni su lokalnim PostgreSQL testovima; središnja Vercel domena provjerena je uživo. Nije izvršena potpuna sigurnosna/propisna revizija, malware scanner, distribuirani rate limiting, backup/restore ili provjera svih poslovnih modula (kasnije faze). Refresh/MFA/recovery/registracija/pozivnice/globalna odjava još nisu implementirani; faza 3 nije završena. U /workspace je zasad potvrda prijave, ne poslovna nadzorna ploča. FormaPoint i SkoleHR nisu dirani.
+
+## Faza 3 — novi nastavak
+Pripremljeni su refresh cookie/token rotacija, app registar sesija, lokalni/globalni opoziv, provjera profila/blokade, self-profile upis, auth događaji i endpoint/form promjene lozinke s reautentifikacijom. MFA ne može biti zaobiđen AAL1 tokenom kada postoji verificiran faktor; potpuni MFA UI još nedostaje. Novi /workspace prikazuje stvarne projekte, organizacije, module, vlastite obavijesti i aktivnost prijava, profil te svijetlu/tamnu/sistemsku temu.
+
+Lokalne provjere prošle su: 21 unit, 25 DB rezultata, 10 domain/role, 12 Storage contract, build/TypeScript. Test lokalne aplikacije i baze s pravim Supabase Auth računima potvrdio je login/refresh/profile save-restore/global A revoke/stari cookie i refresh denial/B isolation/local B logout. Nisu slane poruke niti mijenjane lozinke. Detalji, granice i otvorene funkcionalnosti: docs/PHASE_3.md.
+
+Nova migracija 0005 i docs/sql/supabase-auth-setup.sql su pripremljeni i ponovljivo testirani lokalno. Prije objave novog koda potrebno ih je primijeniti u razvojnom Supabase projektu. Nova faza 3 nije objavljena niti potvrđena na Vercelu. Faza 3 ostaje u izradi, sljedeće faze nisu započete.

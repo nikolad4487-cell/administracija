@@ -38,3 +38,6 @@ SQL popravak je operatorska konfiguracija uloge, ne promjena migracija ili reset
 
 
 Aktualizacija 30.11.2026.: stvarni objavljeni Next.js test sada prolazi vlastite projektne popise, upload/finalizaciju, identične preuzete bajtove te tenant/modul zabrane. Health je ready/connected; CA i SET ROLE grant su primijenjeni. Povijesni navodi iznad o tim blokadama više nisu aktualni. Detalji i granice su u DEVELOPMENT_PROGRESS.md.
+
+
+Faza 3: prije objave novog auth/workspace koda pokrenuti docs/sql/supabase-auth-setup.sql u razvojnom SQL Editoru kao postgres. Očekuje se 0005_auth_sessions.sql uz prethodne četiri migracije. Nakon potvrde objaviti kod i testirati na Vercelu. Upute i status: docs/PHASE_3.md.
