@@ -49,6 +49,20 @@ try {
    await tx`reset role`;
   });
   await t.test('uploaded document identity cannot be redirected',async()=>{await assert.rejects(tx.savepoint(async sp=>{await sp`update adminpoint.documents set storage_key=${randomUUID()} where storage_key=${key}`;}),{code:'23514'});});
+  await t.test('user-specific fixture setup is repeatable without duplicate memberships',async()=>{
+   await tx`reset role`;
+   await tx`create table auth.users(id uuid primary key,email_confirmed_at timestamptz)`;
+   const fixture=JSON.parse(await readFile('tests/support/live-storage-fixture.json','utf8'));
+   for(const f of fixture.fixtures)await tx`insert into auth.users values(${f.user},now())`;
+   const setup=(await readFile('docs/sql/prepare-storage-live-test.sql','utf8')).replace(/^begin;$/m,'').replace(/^commit;$/m,'');
+   await tx.unsafe(setup);await tx.unsafe(setup);
+   for(const f of fixture.fixtures){
+    const [m]=await tx`select count(*)::int as n from adminpoint.memberships where user_id=${f.user} and project_id=${f.project}`;
+    assert.equal(m.n,1);
+    const [mod]=await tx`select enabled from adminpoint.enabled_modules where project_id=${f.project} and module_code='documents'`;
+    assert.equal(mod.enabled,f.label==='A');
+   }
+  });
   throw new Error('rollback_storage_contract');
  }).catch(e=>{if(e.message!=='rollback_storage_contract')throw e;});
 } finally {await sql.end();}

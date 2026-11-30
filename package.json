@@ -18,7 +18,8 @@
     "project:bootstrap": "node --env-file-if-exists=.env.local --import tsx scripts/bootstrap-project.ts",
     "db:export-sql": "node scripts/export-supabase-sql.mjs",
     "test:storage": "tsx --test tests/*.contract.ts",
-    "db:export-storage": "node scripts/export-storage-sql.mjs"
+    "db:export-storage": "node scripts/export-storage-sql.mjs",
+    "test:storage:live": "node --env-file-if-exists=.env.local scripts/storage-live.mjs"
   },
   "dependencies": {
     "lucide-react": "1.84.0",

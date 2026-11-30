@@ -55,3 +55,6 @@ Lokalno: 10 jediničnih testova; 16 tenant provjera + roditeljski test; 9 Storag
 
 ## Korisnička potvrda Storage nadogradnje
 Korisnik je potvrdio izvršavanje SQL nadogradnje. Auth settings ponovljeno vraća HTTP 200. Storage bucket endpoint s publishable ključem vraća 400, što ne dokazuje ni postojanje ni nepostojanje privatnog spremnika. Dodana je read-only provjera docs/sql/verify-supabase-storage.sql; njen rezultat tek treba dobiti iz stvarnog SQL Editora. Dvije testne korisničke sesije nisu dostupne u cloud procesu. Faza 2 ostaje u izradi.
+
+## Testni korisnici i priprema stvarnog Storage testa — 30.11.2026.
+Korisnik je potvrdio svih osam true rezultata read-only SQL provjere. Dostavio je dva User UID-a. Pripremljena je zasebna transakcijska SQL fixture skripta koja provjerava potvrđene Auth račune i stvara dvije označene testne organizacije, projekte i ograničena članstva (A documents enabled, B disabled). Ponovljivost provjerena je lokalno; Storage SQL contract suite sada ima 11 provjera + roditeljski test (12/12 prošlo). Dodana je live Storage skripta; nije izvršena jer sigurne varijable za prijavu testnih računa još nisu postavljene. SQL pripremu korisnik tek treba primijeniti. Faza 2 nije završena i faza 3 nije započeta.
