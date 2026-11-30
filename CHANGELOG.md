@@ -19,3 +19,6 @@ Stvarni Supabase Storage test prošao je prijavu, prijenos/preuzimanje identičn
 
 ### Provjera udaljene baze
 Aplikacija, migrator i operatorski alati eksplicitno provjeravaju TLS certifikat udaljenog PostgreSQL poslužitelja. Potvrđena nedostajuća Vercel DATABASE_URL postavka; poslovni API test ostaje blokiran konfiguracijom deploymenta.
+
+### Pristup bazi i ograničenoj runtime ulozi
+Potvrđen Vercel TLS/DB health 200. Projektni API sada koristi HTTP authority iza deployment adaptera. Izdvojena sigurnosna dijagnostika runtime_role_denied i pripremljen ponovljiv operatorski SET ROLE popravak, s regresijskim PostgreSQL testom bez superuser/bypassrls za aplikacijsku ulogu.
