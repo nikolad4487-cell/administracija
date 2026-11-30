@@ -2,6 +2,12 @@
 
 Ažurirano: 30.11.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md.
 
+## Aktualni rezultat — stvarni Supabase Storage prošao
+Dana 30.11.2026. live test uspješno je završio: dvije stvarne korisničke prijave i očekivani UID-ovi, prijenos A i identični preuzeti bajtovi, odbijanje B→A, odbijanje uploada B uz isključeni modul, odbijanje javnog URL-a i istek kratke potpisane poveznice. Sintetički objekt A ostaje privatno pohranjen, pripadajući fixture metadata je namjerno pending. Nije izvršavan test podataka drugih aplikacija.
+
+Preostaje objavljeni Next.js projektni/datotečni API preko njegove PostgreSQL veze. Korisnik je dostavio https://administracija-seven.vercel.app/; cloud proxy odbija CONNECT s HTTP 403 jer ta domena nije na trenutačnom popisu dopuštenih. Spremljen je mrežni draft s dodanom tom točnom domenom, uz očuvane Supabase domene. Primjena/promocija drafta nije potvrđena. Live skripta proširena je opcijskim APP_TEST_URL za taj korak; novi Next.js dio nije izvršen niti proglašen uspješnim. Faza 2 i dalje je u izradi. Stariji zapisi o invalid_credentials i neprimijenjenom SQL-u ispod opisuju prethodno stanje.
+
+
 | Faza | Opis | Status |
 |---|---|---|
 | 1 | Kreiranje novog projekta | testirano (temelji) |

@@ -52,3 +52,8 @@ Live skripta još nije izvršena jer vjerodajnice testnih korisnika nisu dostupn
 
 ### Zamjena testnih računa (v2)
 Novi računi uspješno se prijavljuju. Manifest i prepare-storage-live-test.sql sada ciljaju njihove UID-ove i odvojene v2 identifikatore organizacija/projekata/dokumenata. Stari fixture podaci i računi nisu obrisani niti izmijenjeni. Ponovno pokrenuti ažuriranu SQL pripremu u razvojnom projektu; ranije izvršena v1 priprema ne dodjeljuje ovlasti novim računima. Live test sada prolazi obje prijave, ali korak prijenosa/preuzimanja još nije prošao. Potvrđena je i lokalna Next.js prijava s pravim Supabase računima; to ne zamjenjuje test Storage/tenant podataka.
+
+## Potvrđeni stvarni rezultat — 30.11.2026.
+Nakon korisničke potvrde SQL pripreme, stvarni live Storage test prošao je cijeli tijek: oba Auth UID-a, upload i identični bajtovi A, zabrana pristupa B→A, zabrana uploada s ugašenim modulom B, zabrana javnog URL-a i istek potpisane poveznice. Sintetički objekt je namjerno zadržan privatno, metadata pending.
+
+Objavljeni API test pokreće se s `APP_TEST_URL=https://administracija-seven.vercel.app NODE_USE_ENV_PROXY=1 npm run test:storage:live`. Skripta tada dodatno provjerava projektne popise A/B, stvarni Next.js upload/finalizaciju, preuzimanje identičnih bajtova i tenant/modul zabrane. Taj dio još nije izvršen jer proxy blokira Vercel domenu s CONNECT 403. Dodavanje domene spremljeno je u mrežni draft, nije time automatski primijenjeno. Objavljeni server mora imati vlastiti ispravan DATABASE_URL, Supabase URL/publishable key i CENTRAL_APP_HOSTS koji dopušta njegov hostname. Ne unositi testne korisničke lozinke u Vercel aplikaciju; one ostaju samo u testnom runneru.

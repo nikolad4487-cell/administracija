@@ -46,5 +46,28 @@ try {
  await new Promise(resolve=>setTimeout(resolve,3000));
  const expired=await download(short);denied(expired,'Istekla poveznica još radi.');
  console.log('Istek kratke potpisane poveznice: potvrđen. Live Storage test prošao.');
- console.log('Sintetički objekt A zadržan je u privatnom spremniku; metadata ostaje pending za ovaj izravni Storage test. Nije testiran Next.js API preko udaljene DB veze.');
+ console.log('Sintetički objekt A zadržan je privatno, metadata je pending za izravni Storage test.');
+ if(process.env.APP_TEST_URL) {
+  stage='Next.js projektni API';
+  const app=new URL(process.env.APP_TEST_URL);assert.equal(app.protocol,'https:');
+  const appRequest=(path,token,init={})=>fetch(new URL(path,app),{...init,headers:{...init.headers,authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+  for(const [fixture,token,foreign] of [[a,tokenA,b],[b,tokenB,a]]) {
+   const response=await appRequest('/api/v1/projects',token);assert.equal(response.status,200,'Projektni API nije dostupan.');
+   const result=await response.json();assert.ok(result.projects?.some(p=>p.id===fixture.project),'Projekt nije dostupan; provjerite Vercel DATABASE_URL, CENTRAL_APP_HOSTS i članstvo.');
+   assert.ok(!result.projects.some(p=>p.id===foreign.project),'Tuđi projekt vidljiv je u API-ju.');
+  }
+  stage='Next.js upload i finalizacija';
+  const uploaded=await appRequest(`/api/v1/projects/${a.project}/documents`,tokenA,{method:'POST',headers:{'content-type':'text/plain','x-file-name':'deployment-smoke.txt'},body:config.payload});
+  assert.equal(uploaded.status,201,'Next.js upload nije uspio.');
+  const created=await uploaded.json();assert.match(created.document?.id||'',/^[a-f0-9-]{36}$/i);
+  stage='Next.js preuzimanje i izolacija';
+  const endpoint=`/api/v1/projects/${a.project}/documents/${created.document.id}/download`;
+  const sign=await appRequest(endpoint,tokenA,{method:'POST'});assert.equal(sign.status,200);
+  const signed=await sign.json();assert.equal(signed.expiresIn,60);
+  const signedUrl=new URL(signed.url);assert.equal(signedUrl.origin,base.origin);
+  const bytes=await download(signedUrl);assert.equal(bytes.status,200);assert.equal(await bytes.text(),config.payload);
+  denied(await appRequest(endpoint,tokenB,{method:'POST'}),'Next.js dopušta B pristup A dokumentu.');
+  denied(await appRequest(`/api/v1/projects/${b.project}/documents`,tokenB,{method:'POST',headers:{'content-type':'text/plain','x-file-name':'disabled.txt'},body:config.payload}),'Isključeni modul dopušta Next.js upload.');
+  console.log('Objavljeni Next.js: izolacija projekata, upload/finalizacija, preuzimanje i zabrane: prošli. Jedan sintetički dokument ostaje za operatorsko čišćenje.');
+ } else console.log('Next.js API nije testiran: APP_TEST_URL nije postavljen.');
 } catch {console.error('Live Storage provjera nije prošla. Korak: '+stage+'. Provjerite postavke i pripremni SQL; tajne i odgovori servisa nisu ispisani.');process.exitCode=1;}

@@ -13,3 +13,6 @@ Zajednički domain scope i novi PostgreSQL regresijski testovi; rotacija verifik
 
 ## 30.11.2026. — novi naziv AdmiNova
 Naziv aplikacije promijenjen u AdmiNova: početna stranica, prijava, radni prostor, naslov preglednika, paket i dokumentacija. Postojeći tehnički DB identifikatori i nepromjenjive migracije zadržani su radi kompatibilnosti već instaliranih baza.
+
+## 30.11.2026. — potvrđen stvarni Storage tok
+Stvarni Supabase Storage test prošao je prijavu, prijenos/preuzimanje identičnih sintetičkih bajtova, izolaciju korisnika, zabranu isključenog modula/javnog pristupa i istek potpisane poveznice. Dodan opcijski test objavljenog Next.js API-ja; čeka dopuštenje točne Vercel domene u cloud mrežnim postavkama.
