@@ -7,7 +7,7 @@ Ažurirano: 1.12.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi:
 | 1 | Kreiranje novog projekta | testirano |
 | 2 | Centralizirana arhitektura i baza podataka | implementirano i testirano — infrastrukturni opseg |
 | 3 | Autentifikacija i korisničko sučelje | u izradi — sesije, profil i radni prostor objavljeni i testirani |
-| 4 | Superadministracija i modularni sustav | u izradi na korisnikov zahtjev — registar modula i osnovni Dokumenti, čeka SQL/objavu |
+| 4 | Superadministracija i modularni sustav | u izradi na korisnikov zahtjev — registar modula i osnovni Dokumenti objavljeni i testirani |
 | 5 | CRM i poslovna administracija | nije započeto |
 | 6 | ERP, financije i poslovanje | nije započeto |
 | 7 | Zaposlenici, organizacija i projekti | nije započeto |
@@ -80,3 +80,9 @@ Na nov zahtjev korisnika priprema modula počinje prije dovršetka preostalog di
 Pronađen i read-only pregledan nikolad4487-cell/formapoint na 252917dadc3cd572aa2d1ae794aa0c1950e014d6. Potpuna mapa pronađenih administratorskih ruta i bitnih tokova: FORMAPOINT_INTEGRATION.md / docs/formapoint-feature-map.json. Veza s dostavljenim Vercel deploymentom nije neovisno potvrđena. Izvorni FormaPoint checkout nije izmijenjen, njegove skripte/baza/naplata/e-pošta nisu pokretani; adapter nije povezan. SkoleHR nije diran.
 
 Testovi nastavka prošli: 32 DB, 16 Storage, 10 domain/role, 25 unit, build/TypeScript i ponovljena SQL instalacija/verifikacija. Lokalni browser potvrdio je registar, stvarnu aktivaciju/isključivanje, dokumentni UI, isključeni URL/API, CSRF/invalid Bearer zabrane i mobilni prikaz. Modul vraćen na prethodno stanje, sesije odjavljene; datoteke nisu slane. Prethodna workspace browser regresija prošla. Pozitivni browser upload/download na objavljenom sustavu čeka SQL i objavu.
+
+
+## Registar i Dokumenti objavljeni — 1.12.2026.
+Korisnik je potvrdio SQL 0006/verifikaciju. Commit 63225bf prenesen je na GitHub main i nova verzija provjerena je na https://administracija-seven.vercel.app. Health je ready/connected. Registar vraća najmanje 37 modula s dokumentima available i FormaPoint adapterom planned; projektne i administratorske zabrane rade. Cookie tijek prošao je stvarni upload/finalizaciju, popis/pretraživanje i preuzimanje identičnih sintetičkih bajtova s izvornim nazivom datoteke. Prošli su cross-origin, nevaljani Bearer uz valjani cookie, tuđi i isključeni dokumentni API/URL. Pozitivni cookie prijenos više nije neprovjeren. Ponovljiva opt-in provjera: npm run test:modules:live, uz MODULE_TEST_URL i ALLOW_TEST_DOCUMENT_UPLOAD=1; koristi samo postojeće sintetičke račune, stvara jedan privatni testni dokument za operatorsko čišćenje. FormaPoint ostaje nepovezan; ostali poslovni moduli i ostatak faza 3/4 nisu proglašeni gotovim.
+
+Na istoj novoj Vercel verziji prošao je i APP_TEST_URL test:storage:live: izravni Supabase Storage i postojeći Bearer klijenti, tenant/modul/anon zabrane, istek potpisa te Next.js upload/finalizacija/preuzimanje. Time je potvrđena kompatibilnost ranijeg API-ja nakon dodavanja cookie podrške. Cookie i Bearer smoke testovi zajedno su dodali dva privatna sintetička available dokumenta za naknadno operatorsko čišćenje.

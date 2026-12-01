@@ -54,3 +54,6 @@ AUTH_RECOVERY_ENABLED je obična konfiguracija (zadano false), ne tajna. Ne uklj
 
 ## Registar modula — SQL prije nove objave
 U istom razvojnom Supabase SQL Editoru kao postgres pokrenuti cijeli docs/sql/supabase-modules-setup.sql i zatim docs/sql/verify-supabase-modules.sql (svi stupci true). Nova 0006 ovisi o postojećih pet migracija; postojeći checksumovi se provjeravaju, podatci se ne resetiraju. Migracija ne dodjeljuje project.manage postojećim testnim korisnicima: registar mogu pregledavati, a promjene zahtijevaju kontrolirano administratorsko članstvo. Nakon potvrde objaviti i provjeriti cookie upload/download na Vercelu. FormaPoint Vercel/baza nemaju migracija ili promjena ovim korakom.
+
+
+1.12.2026.: korisnik je potvrdio 0006/verifikaciju; registar i osnovni dokumentni UI objavljeni su na main/Vercelu. Stvarni cookie upload/list/search/download i sigurnosne zabrane prošli su. Detalji i ponovljiva provjera: docs/PHASE_4.md / test:modules:live.

@@ -47,3 +47,7 @@ Ispravljen prividno neaktivan klik na projekt: sada se otvara njegov pregled umj
 
 ## 1.12.2026. — pripremljen registar modula i dokumentni UI
 Migracija 0006, katalog s realnim planned/available statusima, kontrolirana projektna aktivacija s auditom/ovisnostima te dokumentni popis/pretraživanje/cursor i browser prijenos/preuzimanje. Cookie mutacije traže Origin; Bearer klijenti ostaju podržani. Dodan inventar FormaPoint izvornika bez izmjena ili povezivanja njegove aplikacije/baze. Nova objava čeka SQL primjenu i provjeru. Nisu implementirani svi planirani moduli.
+
+
+### Potvrđena objava registra i dokumentnog UI-ja
+Nakon SQL 0006 potvrde 63225bf prenesen je na main/Vercel. Stvarni cookie upload/list/search/download prošao je, uz iste bajtove i izvorni naziv datoteke. Provjereni projektni/modul/role/CSRF i invalid Bearer guardovi. Dodana ponovljiva test:modules:live skripta sa zaštitom od nenamjernog testnog uploada. FormaPoint adapter ostaje planned.
