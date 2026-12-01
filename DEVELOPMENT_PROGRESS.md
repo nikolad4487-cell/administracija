@@ -68,3 +68,7 @@ Nakon ovog nastavka ponovno prošla auth/session/profile regresija s pravim Supa
 
 ## MFA nastavak objavljen i potvrđen — 1.12.2026.
 GitHub main i Vercel imaju novi MFA kod (fee9271). Stvarni Vercel/Supabase testovi prošli su Storage upload/download i izolaciju, auth/profile/refresh/local-global logout te puni TOTP tijek sa sintetičkim A. Izravni Storage nakon verificiranog faktora odbija AAL1, dopušta AAL2 i nakon opoziva odbija stari app JWT. Testni autentifikator uklonjen; poruke nisu slane, lozinke nisu mijenjane. Dodane su ponovljive opt-in Storage provjere u auth/MFA skripte. E-mail recovery na Vercelu ostaje isključen i faza 3 nije završena. Detalji: docs/PHASE_3.md.
+
+
+## Ispravak otvaranja projekta — 1.12.2026.
+Prijavljeni klik na Storage TEST A reproduciran: autorizirani zahtjev je vraćao 200, ali je kartica samo odabirala projekt i ponovno prikazivala isti popis. Kartice sada otvaraju zaseban pregled projekta s pravim nazivom, organizacijom, opisom, postavkama i aktiviranim modulima. Dodani povratak na popis, projektna navigacija i stvarne obavijesti; selector može otvoriti i jedini/default projekt. Nisu dodijeljene nove ovlasti niti prikazani nedovršeni poslovni moduli kao funkcionalna administracija. Build/TypeScript i desktop/mobile Chromium provjera prošli su, uključujući otvaranje, povratak i browser back/forward. Prije izmjene potvrđeno je da A/B vide vlastiti projekt (200), a tuđi je 404.

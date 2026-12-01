@@ -39,3 +39,7 @@ Stvarni TOTP enrolment, MFA prijava i uklanjanje faktora, testirani na sintetič
 
 ### 1.12.2026. — potvrđena objava MFA nastavka
 Nakon potvrđene Storage SQL nadogradnje fee9271 prenesen je na main/Vercel. Stvarni Storage/auth/MFA testovi prošli su, uključujući izravne AAL1/AAL2 i opozvani JWT zabrane. Testni faktor uklonjen; e-mail recovery ostaje isključen. Auth/MFA skripte sada imaju opcijske izravne Storage regresijske provjere.
+
+
+### 1.12.2026. — kartica projekta otvara pregled
+Ispravljen prividno neaktivan klik na projekt: sada se otvara njegov pregled umjesto istog popisa. Navigacija i povratak rade na računalu i mobitelu, uz postojeću serversku provjeru članstva/RLS-a. Puni poslovni moduli ostaju u svojim razvojnim fazama.

@@ -61,3 +61,7 @@ Nakon korisničke potvrde Storage SQL-a commit fee9271 prenesen je na GitHub mai
 - Objavljene rute odbijaju cross-origin mutacije, neautenticirani MFA pristup i callback bez PKCE cookieja. Recovery obrazac na Vercelu je isključen. Nisu slane poruke niti mijenjane lozinke.
 
 Testne opcije VERIFY_STORAGE_REVOCATION i VERIFY_STORAGE_MFA namijenjene su samo istom Supabase testnom projektu kao app i poznatom Storage fixtureu; nisu testovi protiv nepovezane lokalne baze. Zadani MFA račun ostaje B, A se bira samo iz postojećeg manifesta. Pozitivan e-mail recovery i preostali opseg faze 3 i dalje su otvoreni.
+
+
+### Otvaranje projekta
+`/workspace` je popis projekata, a `/workspace?project=<id>` otvara pregled odabranog projekta: podaci iz baze, aktivirani moduli i pristup obavijestima. Kartica i selector otvaraju ovaj prikaz; Svi projekti vraća na popis. Ovlasti se i dalje provjeravaju poslužiteljski, tuđi projekt vraća 404. To nije gotova superadministracija ili poslovni modul. `scripts/workspace-browser.cjs` provjerava otvaranje kartice, obavijesti, povratak, browser back/forward i mobilni prikaz bez prelijevanja.

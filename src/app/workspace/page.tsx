@@ -21,7 +21,7 @@ async function loadWorkspace({searchParams}:{searchParams:Promise<{project?:stri
   const notifications=selected?await tx`select id,message,read_at from adminpoint.notifications where project_id=${selected.id} order by id desc limit 30`:[];
   const modules=selected?await tx`select m.code,m.name from adminpoint.modules m join adminpoint.enabled_modules e on e.module_code=m.code where e.project_id=${selected.id} and e.enabled order by m.name`:[];
   const events=await tx`select id,kind,created_at from adminpoint.auth_events where user_id=${identity.id} order by created_at desc limit 10`;
-  return {projects,selected,profile,organizations,notifications,modules,events};
+  return {projects,selected,projectOpened:!!projectId,profile,organizations,notifications,modules,events};
  });
  return <Workspace data={JSON.parse(JSON.stringify(data))}/>;
 }

@@ -26,6 +26,20 @@ if(!['127.0.0.1','localhost'].includes(new URL(base).hostname))throw new Error('
   if(await page.getByRole('heading',{name:'Storage TEST A',exact:true}).count())throw new Error('foreign_project_visible');
   await page.screenshot({path:'/tmp/adminova-workspace-desktop.png',fullPage:true});
   console.log('Desktop: login and own-project workspace rendered.');
+  stage='project navigation';
+  const card=page.getByRole('link').filter({has:page.getByRole('heading',{name:process.env.WORKSPACE_EXPECT_PROJECT||'Razvojni projekt',exact:true})});
+  await card.click();await page.waitForURL('**/workspace?project=*');
+  await page.getByRole('heading',{name:process.env.WORKSPACE_EXPECT_PROJECT||'Razvojni projekt',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Podaci projekta',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Otvori obavijesti',exact:true}).click();
+  await page.getByRole('heading',{name:'Obavijesti',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Projekt',exact:true}).click();
+  await page.getByRole('link',{name:'Svi projekti',exact:true}).click();await page.waitForURL('**/workspace');
+  await page.getByRole('heading',{name:'Pregled projekata'}).waitFor();
+  await page.goBack();await page.getByRole('heading',{name:'Podaci projekta',exact:true}).waitFor();
+  await page.goForward();await page.getByRole('heading',{name:'Pregled projekata'}).waitFor();
+  console.log('Desktop: project opens its own view; notifications, return and browser back/forward work.');
+
   await page.getByRole('button',{name:'Moj profil',exact:true}).click();
   await page.getByLabel('Ime za prikaz').waitFor();
   await page.getByLabel('Izgled',{exact:true}).selectOption('dark');
@@ -42,6 +56,11 @@ if(!['127.0.0.1','localhost'].includes(new URL(base).hostname))throw new Error('
    console.log('Mobile overflow elements:',JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:typeof e.className==='string'?e.className:'',width:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right})).filter(e=>e.right>window.innerWidth+1).slice(0,12))));
    throw new Error('mobile_horizontal_overflow');
   }
+  await page.getByRole('link').filter({has:page.getByRole('heading',{name:process.env.WORKSPACE_EXPECT_PROJECT||'Razvojni projekt',exact:true})}).click();
+  await page.getByRole('heading',{name:'Podaci projekta',exact:true}).waitFor();
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1))throw new Error('mobile_project_overflow');
+  await page.getByRole('link',{name:'Svi projekti',exact:true}).click();
+  await page.getByRole('heading',{name:'Pregled projekata'}).waitFor();
   await page.getByRole('button',{name:'Promijeni izgled',exact:true}).click();
   await page.screenshot({path:'/tmp/adminova-workspace-mobile.png',fullPage:true});
   await page.getByRole('button',{name:'Moj profil',exact:true}).click();
