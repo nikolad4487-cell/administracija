@@ -17,3 +17,6 @@ Svaka faza zahtijeva implementaciju, automatske funkcionalne i sigurnosne provje
 FormaPoint se ne pregledava niti povezuje prije uspješnog završetka faza 1–10. SkoleHR se ne povezuje.
 Faza 2: najprije tenant model i testovi izolacije s dvije sintetičke organizacije; zatim domene, RBAC, moduli, audit i privatna pohrana. Supabase Auth uvoditi u fazi 3 bez javnog stvaranja superadministratora.
 Potpuni kriteriji i funkcionalnosti svake faze nalaze se u docs/REQUIREMENTS.md.
+
+
+1.12.2026.: na naknadni izričit zahtjev „poveži forma point” priprema se izolirani read-only adapter prije dovršetka ranijih faza. To ne zatvara preostale obveze niti mijenja izvorni FormaPoint/SkoleHR. Aktivno povezivanje traži zasebnu SQL pripremu/prijavu/provjeru; vidi FORMAPOINT_INTEGRATION.md.

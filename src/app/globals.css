@@ -7,3 +7,5 @@
 
 .project-actions{display:flex;flex-wrap:wrap;gap:12px}.work-shell .button{cursor:pointer;border:0;font:inherit;font-size:13px}.work-shell .button:disabled{opacity:.6}.module-card{margin-top:20px;min-width:0}.module-card h2{margin-top:12px}.module-card small{color:var(--muted);font-size:11px}.document-download{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--accent);padding:8px 12px;cursor:pointer}
 .profile-form{min-width:0;grid-template-columns:minmax(0,1fr)}.profile-form input{min-width:0;max-width:100%;width:100%}
+
+.profile-form select{min-width:0;max-width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:13px}.work-panel td{max-width:380px;overflow-wrap:anywhere}

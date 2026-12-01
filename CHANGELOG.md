@@ -51,3 +51,7 @@ Migracija 0006, katalog s realnim planned/available statusima, kontrolirana proj
 
 ### Potvrđena objava registra i dokumentnog UI-ja
 Nakon SQL 0006 potvrde 63225bf prenesen je na main/Vercel. Stvarni cookie upload/list/search/download prošao je, uz iste bajtove i izvorni naziv datoteke. Provjereni projektni/modul/role/CSRF i invalid Bearer guardovi. Dodana ponovljiva test:modules:live skripta sa zaštitom od nenamjernog testnog uploada. FormaPoint adapter ostaje planned.
+
+
+## 1.12.2026. — pripremljen FormaPoint read-only adapter
+Zasebna source prijava i ADMIN provjera, strogo ograničeni GET prikazi, osobni HttpOnly JWT cookie s hash-only registrijem po lokalnom user/project/session_id, opoziv i audit. Atomic 0007 bootstrap stvara zaseban projekt za potvrđenog AdmiNova admin@formapoint.online. Novo povezivanje nije objavljeno/potvrđeno; čeka SQL/mrežu/source prijavu. Izvorni FormaPoint nije izmijenjen.

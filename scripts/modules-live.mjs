@@ -16,7 +16,7 @@ try{
  for(const [fixture,c] of [[fa,a],[fb,b]]){const r=await c('/api/auth/login',{email:process.env[`SUPABASE_TEST_USER_${fixture.label}_EMAIL`],password:process.env[`SUPABASE_TEST_USER_${fixture.label}_PASSWORD`]});assert.equal(r.status,200);assert.ok(!(await r.json()).mfaRequired,'Existing MFA requires manual testing; refusing to alter it.');}
  stage='deployment readiness';const endpoint='/api/v1/projects/'+fa.project;let catalogue;
  for(let attempt=0;attempt<6;attempt++){const r=await a(endpoint+'/modules');if(r.status===200){catalogue=await r.json();break;}assert.ok([404,503].includes(r.status));console.log('Module deployment not ready yet.');await new Promise(resolve=>setTimeout(resolve,15000));}
- assert.ok(catalogue);assert.ok(catalogue.modules.length>=37);assert.equal(catalogue.modules.find(m=>m.code==='documents').status,'available');assert.equal(catalogue.modules.find(m=>m.code==='formapoint').status,'planned');
+ assert.ok(catalogue);assert.ok(catalogue.modules.length>=37);assert.equal(catalogue.modules.find(m=>m.code==='documents').status,'available');assert.ok(['planned','available'].includes(catalogue.modules.find(m=>m.code==='formapoint').status));
  stage='module scope and permissions';assert.equal((await b(endpoint+'/modules')).status,404);assert.equal((await a(endpoint+'/modules',{code:'orders',enabled:true})).status,catalogue.canManage?409:403);
  if(!catalogue.canManage)assert.equal((await a(endpoint+'/modules',{code:'documents',enabled:true})).status,403);
  console.log('Live module catalogue and project/role isolation passed.');

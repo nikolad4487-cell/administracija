@@ -14,7 +14,7 @@ Ažurirano: 1.12.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi:
 | 8 | Korisnička podrška i portali | nije započeto |
 | 9 | Automatizacija, izvještaji i napredne funkcionalnosti | nije započeto |
 | 10 | Sigurnost, lokalizacija i testiranje | nije započeto |
-| 11 | Integracija FormaPointa | nije započeto |
+| 11 | Integracija FormaPointa | na izričit zahtjev pripremljen read-only adapter; čeka SQL, mrežu i source prijavu |
 | 12 | Završno testiranje i povezivanje domena | nije započeto |
 
 ## Faza 1
@@ -86,3 +86,11 @@ Testovi nastavka prošli: 32 DB, 16 Storage, 10 domain/role, 25 unit, build/Type
 Korisnik je potvrdio SQL 0006/verifikaciju. Commit 63225bf prenesen je na GitHub main i nova verzija provjerena je na https://administracija-seven.vercel.app. Health je ready/connected. Registar vraća najmanje 37 modula s dokumentima available i FormaPoint adapterom planned; projektne i administratorske zabrane rade. Cookie tijek prošao je stvarni upload/finalizaciju, popis/pretraživanje i preuzimanje identičnih sintetičkih bajtova s izvornim nazivom datoteke. Prošli su cross-origin, nevaljani Bearer uz valjani cookie, tuđi i isključeni dokumentni API/URL. Pozitivni cookie prijenos više nije neprovjeren. Ponovljiva opt-in provjera: npm run test:modules:live, uz MODULE_TEST_URL i ALLOW_TEST_DOCUMENT_UPLOAD=1; koristi samo postojeće sintetičke račune, stvara jedan privatni testni dokument za operatorsko čišćenje. FormaPoint ostaje nepovezan; ostali poslovni moduli i ostatak faza 3/4 nisu proglašeni gotovim.
 
 Na istoj novoj Vercel verziji prošao je i APP_TEST_URL test:storage:live: izravni Supabase Storage i postojeći Bearer klijenti, tenant/modul/anon zabrane, istek potpisa te Next.js upload/finalizacija/preuzimanje. Time je potvrđena kompatibilnost ranijeg API-ja nakon dodavanja cookie podrške. Cookie i Bearer smoke testovi zajedno su dodali dva privatna sintetička available dokumenta za naknadno operatorsko čišćenje.
+
+
+## Izričit zahtjev povezivanja FormaPointa — 1.12.2026.
+Korisnik je zatražio povezivanje i odabrao admin@formapoint.online kao lokalnog vlasnika novog FormaPoint projekta. Pripremljen je read-only adapter s odvojenom source Auth prijavom i ADMIN provjerom, pinned originom/javnim ključem, whitelist projekcijama 15 područja, osobnim HttpOnly cookiejem i hash-only registrijem vezanim na lokalni user/project/session_id. Dodana migracija 0007, atomic SQL bootstrap novog projekta/uloge za postojeći potvrđeni AdmiNova račun i read-only verifikacija. Source poslovni podatci se ne mijenjaju niti kopiraju u AdmiNova bazu.
+
+Stvarno povezivanje još nije potvrđeno: SQL nije primijenjen na udaljenom AdmiNova projektu, source host je iz clouda blokiran CONNECT 403, a source administratorska prijava nije obavljena. Mrežna dopuna source hosta spremljena je kao nacrt, ne kao primijenjena promjena. Ne tvrdi se da su ostale faze/moduli gotovi. Upute i ograničenja: FORMAPOINT_INTEGRATION.md.
+
+Provjere pripreme: 30 unit rezultata, prethodne 32 DB provjere i 11 FormaPoint DB rezultata (uključujući bootstrap/verifikaciju), 16 Storage contract i 10 domain/role rezultata prošli; build i TypeScript prošli. Lokalni Chromium s pravim AdmiNova Auth računom potvrdio je login obrazac, zaseban projekt, cookie/CSRF/invalid Bearer zaštitu, odbijanje čitanja bez source sesije, isključeni modul/URL i mobilni izgled bez prelijevanja. Sintetički lokalni projekt uklonjen. Source HTTP provjere koriste mock transport i ne potvrđuju live source podatke. Posljednji cloud status potvrđuje enforced allowlist bez source hosta; nacrt je spremljen, nije primijenjen.

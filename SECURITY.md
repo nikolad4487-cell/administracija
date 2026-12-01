@@ -34,3 +34,6 @@ Aktualni status faze 3: korisnik je primijenio SQL 0005, a objavljeni Vercel aut
 
 
 Nastavak modula: cookie mutacije dokumenata/modula zahtijevaju isti Origin, a eksplicitni nevaljani Bearer odbija se i kada postoji valjani cookie. Token se prema Storageu prenosi isključivo poslužiteljski. Aktivacije traže projektne project.read i project.manage ovlasti; nema automatskog superadministratora. SQL funkcija odbija planirane module, neispunjene ovisnosti i tuđe/neaktivne projekte te blokirane korisnike. Katalog je čitljiv metapodatak, ne pristup poslovnim zapisima. FormaPoint inventar je analiza koda, ne provedena integracija.
+
+
+FormaPoint adapter u pripremi: odvojeni provider Auth/ADMIN, nikakvo spajanje korisnika po e-mailu, source MFA AAL1 odbijen. Source JWT u HttpOnly/Secure host cookieju, u DB-u samo SHA-256 uz lokalni user/project/session_id. Svaki source GET ima fiksnu tablicu/projekciju i obvezan lokalni/remote gate; nema proizvoljnog URL-a, RPC-a, poslovnih POST mutacija ili service-role ključa. Auth signin/local logout jedine su source POST operacije. Ograničenja: max 1 h bez source refresh/MFA challenge; app logout ne jamči trenutačni source provider logout, ali opozvani/promijenjeni lokalni session_id onemogućuje pristup adapteru. Mreža i pozitivan live source dohvat još nisu provjereni.

@@ -12,7 +12,7 @@ async function loadWorkspace({searchParams}:{searchParams:Promise<{project?:stri
  const host=(await headers()).get('host')||'';
  const request=new Request('https://'+host,{headers:{host}});
  const {project:projectId,view}=await searchParams;
- if(view&&(!projectId||!['modules','documents'].includes(view)))notFound();
+ if(view&&(!projectId||!['modules','documents','formapoint'].includes(view)))notFound();
  const data=await withTenant(identity.id,async tx=>{
   const projects=await scopedProjects(tx,request);
   const selected=projectId?projects.find(p=>p.id===projectId):projects[0];
@@ -24,8 +24,12 @@ async function loadWorkspace({searchParams}:{searchParams:Promise<{project?:stri
   const [documentPermission]=selected?await tx`select adminpoint.allowed(${selected.organization_id},${selected.id},'documents.read') as readable`:[];
   const canReadDocuments=!!documentPermission?.readable&&modules.some(m=>m.code==='documents');
   if(view==='documents'&&!canReadDocuments)notFound();
+  // New table/function is only needed for a project with an enabled adapter.
+  const [fpPermission]=selected&&modules.some(m=>m.code==='formapoint')?await tx`select adminpoint.formapoint_allowed(${selected.id}) as allowed`:[];
+  const canReadFormapoint=!!fpPermission?.allowed;
+  if(view==='formapoint'&&!canReadFormapoint)notFound();
   const events=await tx`select id,kind,created_at from adminpoint.auth_events where user_id=${identity.id} order by created_at desc limit 10`;
-  return {projects,selected,projectOpened:!!projectId,initialTab:view||(projectId?'project':'overview'),canReadDocuments,profile,organizations,notifications,modules,events};
+  return {projects,selected,projectOpened:!!projectId,initialTab:view||(projectId?'project':'overview'),canReadDocuments,canReadFormapoint,profile,organizations,notifications,modules,events};
  });
  return <Workspace data={JSON.parse(JSON.stringify(data))}/>;
 }

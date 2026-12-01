@@ -44,3 +44,6 @@ Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnj
 
 
 Registar modula i osnovni dokumentni UI (objavljeno i testirano): [docs/PHASE_4.md](docs/PHASE_4.md). Inventar FormaPoint funkcionalnosti i budućeg adaptera: [FORMAPOINT_INTEGRATION.md](FORMAPOINT_INTEGRATION.md).
+
+
+FormaPoint read-only povezivanje (pripremljeno; čeka SQL i source prijavu): [upute](FORMAPOINT_INTEGRATION.md). AdmiNova SQL: docs/sql/supabase-formapoint-setup.sql; provjera: docs/sql/verify-supabase-formapoint.sql.

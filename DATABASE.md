@@ -24,3 +24,6 @@ Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnj
 
 
 Migracija 0006_module_registry.sql proširuje adminpoint.modules metapodacima i statusima; dodaje kontroliranu set_project_module funkciju. Ne daje korisnicima izravan upis u katalog/aktivacije, ne dodjeljuje članstva ni project.manage i ne mijenja FormaPoint shemu. Audit aktivacija koristi postojeći trigger. Priprema SQL Editora: docs/sql/supabase-modules-setup.sql i verify-supabase-modules.sql.
+
+
+Migracija 0007_formapoint_readonly.sql: privatni RLS formapoint_sessions s token hashom i lokalnim user/project/session_id + potvrđenim remote UID/istekom/opozivom. Nema lozinki ili plaintext tokena u DB-u. Kontrolirane SECURITY DEFINER funkcije imaju fiksni search_path i gate na projektne ovlasti/modul/izvor. Nema izravnih session INSERT/UPDATE granta. Source aktivacija zahtijeva eksplicitnu read_only integraciju na pinned originu. Operator bootstrap dodjeljuje samo novi zaseban projekt potvrđenom admin@formapoint.online računu.
