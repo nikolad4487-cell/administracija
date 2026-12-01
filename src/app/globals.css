@@ -9,3 +9,4 @@
 .profile-form{min-width:0;grid-template-columns:minmax(0,1fr)}.profile-form input{min-width:0;max-width:100%;width:100%}
 
 .profile-form select{min-width:0;max-width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:13px}.work-panel td{max-width:380px;overflow-wrap:anywhere}
+.formapoint-frame-panel{margin:0 -20px;min-width:0}.formapoint-admin-frame{display:block;width:100%;height:calc(100vh - 180px);min-height:820px;border:1px solid var(--line);border-radius:12px;background:white}@media(max-width:650px){.formapoint-frame-panel{margin:0 -10px}.formapoint-admin-frame{min-height:850px}}
