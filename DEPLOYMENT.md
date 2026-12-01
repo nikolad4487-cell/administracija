@@ -59,5 +59,8 @@ U istom razvojnom Supabase SQL Editoru kao postgres pokrenuti cijeli docs/sql/su
 1.12.2026.: korisnik je potvrdio 0006/verifikaciju; registar i osnovni dokumentni UI objavljeni su na main/Vercelu. Stvarni cookie upload/list/search/download i sigurnosne zabrane prošli su. Detalji i ponovljiva provjera: docs/PHASE_4.md / test:modules:live.
 
 
-## FormaPoint povezivanje — pripremljeno, još nije objavljeno
+## FormaPoint povezivanje — adapter objavljen, source prijava preostaje
 U AdmiNova SQL Editoru kao postgres pokrenuti cijeli docs/sql/supabase-formapoint-setup.sql i verify-supabase-formapoint.sql (svi stupci true). Potreban je već kreiran/potvrđen AdmiNova Auth račun admin@formapoint.online. Nikad ne primjenjivati taj SQL u FormaPoint bazi. Potom objaviti AdmiNova kod, prijaviti se odabranim lokalnim računom i kroz novi projekt FormaPoint unijeti postojeći source administratorski račun. Lozinke se ne šalju u chat. Detalji: FORMAPOINT_INTEGRATION.md. Agentov cloud treba izlaznu domenu heseilggogbtmqeuwlku.supabase.co; trenutačno CONNECT 403, dopuna je spremljena u mrežni nacrt. Vercel i Cloud imaju odvojene mrežne postavke.
+
+
+1.12.2026.: c762765 objavljen je nakon korisničke potvrde račun/SQL uputa. Nova ruta i zaštite provjereni su na Vercelu, health ready. Vlasnik dovršava stvarnu source prijavu kroz projekt FormaPoint; stvarni source dohvat još nije potvrđen.

@@ -86,7 +86,7 @@ Prije povezivanja provjeriti točan Vercel Git source/commit, zaseban developmen
 Dosad nije bilo promjena izvornog FormaPointa ni sinkronizacije, pa nema produkcijskih podataka za vraćanje. Budući rollback: isključiti adapter/modul, zaustaviti worker i opozvati njegov token, uz očuvanje izvornog sustava. Stara administracija ostaje dostupna dok korisnik ne odobri provjeren prijelaz.
 
 
-## Read-only adapter — pripremljen na izričit zahtjev korisnika 1.12.2026.
+## Read-only adapter — objavljen na izričit zahtjev korisnika 1.12.2026., čeka source prijavu
 Korisnik je zatražio „poveži forma point” i odabrao AdmiNova račun **admin@formapoint.online** za novi projekt. Ovo izričito mijenja raniji redoslijed; faze 3–10 nisu time proglašene završenima. Nije promijenjen izvorni FormaPoint ni njegova baza. Pripremljen je zaseban AdmiNova adapter za čitanje preko postojećeg Supabase Auth/PostgREST RLS-a, uz provjeru FormaPoint ADMIN uloge na svakom čitanju. Nema service-role ključa, dijeljenja korisnika, promjene narudžbi/cijena/naplate ili poziva poslovnih RPC/Edge mutacija.
 
 ### Priprema projekta i objava
@@ -110,3 +110,7 @@ Prekid veze prvo opoziva lokalni registry i briše cookie, zatim pokušava sourc
 Cloud pristup source hostu trenutno je blokiran CONNECT 403. U nacrt mrežnih postavki dodan je samo heseilggogbtmqeuwlku.supabase.co, uz očuvane postojeće domene. Spremanje nacrta ne znači da je promjena primijenjena; treba je spremiti/primijeniti kroz postavke okruženja i potvrditi novom vezom. To ograničava agentovu provjeru iz ovog clouda; Vercel ima svoje zasebne izlazne postavke. Stvarni source administratorski podaci nisu dostupni agentu i nisu traženi u chatu. Bez mrežnog pristupa/prijave nije potvrđen pozitivan produkcijski source dohvat.
 
 Lokalne provjere i browser rezultat bilježe se u DEVELOPMENT_PROGRESS.md. Provider HTTP testovi koriste jasno sintetički transport, ne lažne produkcijske podatke; PostgreSQL testovi provjeravaju stvarne role/RLS i bootstrap u rollback transakciji. Lokalni browser prikazuje obrazac i negativne zaštite bez slanja FormaPoint lozinke ili pristupa stvarnim narudžbama.
+
+
+### Potvrđena objava koda
+Nakon korisničke potvrde izvršenja uputa za potvrđeni lokalni račun i SQL, c762765 je prenesen na main i adapter ruta dostupna je na Vercelu. Neautenticirani/cross-origin/neispravan ID zahtjevi odbijeni su s 401/403/400, a DB health je ready. Vlasnikov Auth račun nije među agentovim sintetičkim testnim računima. Pozitivan vlasnikov pristup projektu i source login/read treba potvrditi korisnik kroz stvarnu aplikaciju; nisu testirani tajnim vjerodajnicama niti zaobiđenom autorizacijom. Cloud source host nije u primijenjenoj allowlisti, dok je nacrt spremljen. Zasebna Vercel mreža nije time provjerena niti proglašena blokiranom.

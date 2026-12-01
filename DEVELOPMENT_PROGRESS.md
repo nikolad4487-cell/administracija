@@ -14,7 +14,7 @@ Ažurirano: 1.12.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi:
 | 8 | Korisnička podrška i portali | nije započeto |
 | 9 | Automatizacija, izvještaji i napredne funkcionalnosti | nije započeto |
 | 10 | Sigurnost, lokalizacija i testiranje | nije započeto |
-| 11 | Integracija FormaPointa | na izričit zahtjev pripremljen read-only adapter; čeka SQL, mrežu i source prijavu |
+| 11 | Integracija FormaPointa | read-only adapter objavljen na izričit zahtjev; čeka source prijavu i pozitivan dohvat |
 | 12 | Završno testiranje i povezivanje domena | nije započeto |
 
 ## Faza 1
@@ -91,6 +91,12 @@ Na istoj novoj Vercel verziji prošao je i APP_TEST_URL test:storage:live: izrav
 ## Izričit zahtjev povezivanja FormaPointa — 1.12.2026.
 Korisnik je zatražio povezivanje i odabrao admin@formapoint.online kao lokalnog vlasnika novog FormaPoint projekta. Pripremljen je read-only adapter s odvojenom source Auth prijavom i ADMIN provjerom, pinned originom/javnim ključem, whitelist projekcijama 15 područja, osobnim HttpOnly cookiejem i hash-only registrijem vezanim na lokalni user/project/session_id. Dodana migracija 0007, atomic SQL bootstrap novog projekta/uloge za postojeći potvrđeni AdmiNova račun i read-only verifikacija. Source poslovni podatci se ne mijenjaju niti kopiraju u AdmiNova bazu.
 
-Stvarno povezivanje još nije potvrđeno: SQL nije primijenjen na udaljenom AdmiNova projektu, source host je iz clouda blokiran CONNECT 403, a source administratorska prijava nije obavljena. Mrežna dopuna source hosta spremljena je kao nacrt, ne kao primijenjena promjena. Ne tvrdi se da su ostale faze/moduli gotovi. Upute i ograničenja: FORMAPOINT_INTEGRATION.md.
+Stvarno povezivanje još nije potvrđeno: nakon početne SQL provjere bez potvrđenog vlasnika korisnik je potvrdio izvršenje uputa za račun/SQL, a kod je objavljen. Source host je iz clouda i dalje blokiran CONNECT 403, a source administratorska prijava nije obavljena. Mrežna dopuna source hosta spremljena je kao nacrt, ne kao primijenjena promjena. Ne tvrdi se da su ostale faze/moduli gotovi. Upute i ograničenja: FORMAPOINT_INTEGRATION.md.
 
 Provjere pripreme: 30 unit rezultata, prethodne 32 DB provjere i 11 FormaPoint DB rezultata (uključujući bootstrap/verifikaciju), 16 Storage contract i 10 domain/role rezultata prošli; build i TypeScript prošli. Lokalni Chromium s pravim AdmiNova Auth računom potvrdio je login obrazac, zaseban projekt, cookie/CSRF/invalid Bearer zaštitu, odbijanje čitanja bez source sesije, isključeni modul/URL i mobilni izgled bez prelijevanja. Sintetički lokalni projekt uklonjen. Source HTTP provjere koriste mock transport i ne potvrđuju live source podatke. Posljednji cloud status potvrđuje enforced allowlist bez source hosta; nacrt je spremljen, nije primijenjen.
+
+
+## Objavljen FormaPoint adapter — 1.12.2026.
+Nakon korisničke potvrde c762765 prenesen je na GitHub main i nova ruta potvrđena je na Vercelu. Objavljena ruta odbija neautenticirani pristup (401), cross-origin POST (403) i neispravan projektni ID (400); health je 200/ready/connected. To ne potvrđuje source podatke ili vlasnikovu prijavu. admin@formapoint.online nije dostupan kroz sintetičke testne vjerodajnice, pa vlasnik treba u AdmiNovi otvoriti svoj novi FormaPoint projekt i osobno završiti odvojenu FormaPoint administratorsku prijavu. Lozinka nije tražena u chatu, novi korisnik nije promoviran preko testnog računa. Cloud allowlist još ne uključuje source host; to nije dokaz Vercel mrežne blokade.
+
+Na novom Vercelu provjeren je i postojeći sintetički račun A: vlastiti projekt otvara 200, zasebni vlasnikov FormaPoint API vraća 404. Testna sesija uspješno je lokalno odjavljena. Nisu korišteni source administratorski podatci niti čitani njegovi poslovni zapisi.
