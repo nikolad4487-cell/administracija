@@ -28,3 +28,6 @@ Faza 3 u pripremi: cookie mutacije zahtijevaju same-origin provjeru, profili i s
 
 
 Aktualni status faze 3: korisnik je primijenio SQL 0005, a objavljeni Vercel auth/session/profile test prošao je uključujući globalnu i lokalnu revokaciju te odbijanje starog cookieja. Desktop/mobile browser provjereni lokalno, bez isključivanja TLS provjere. Faza 3 ostaje u izradi; točan preostali opseg: docs/PHASE_3.md. Ranije upute o čekanju migracije/objave više nisu aktualne.
+
+
+1.12.2026. — novi nastavak faze 3: TOTP enrolment/challenge/remove i password-only gate provjereni stvarnim sintetičkim Supabase računom. Novi Storage helper provjerava auth.mfa_factors, AAL2, cutoff i opozvani session_id; lokalne SQL zabrane prošle, stvarna SQL primjena je preduvjet objave. Pripremljen recovery traži PKCE i provider-verificirani recovery AMR, zasebni HttpOnly cookie i MFA kad postoji. Oporavak zadano isključen; pozitivni e-mail/reset tok nije provjeren. Nema zaobilaženja izgubljenog TOTP-a. Potpisane datotečne poveznice vrijede do isteka 60 s. Vidi docs/PHASE_3.md.

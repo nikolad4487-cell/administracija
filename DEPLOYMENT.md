@@ -44,3 +44,9 @@ Faza 3: prije objave novog auth/workspace koda pokrenuti docs/sql/supabase-auth-
 
 
 Aktualni status faze 3: korisnik je primijenio SQL 0005, a objavljeni Vercel auth/session/profile test prošao je uključujući globalnu i lokalnu revokaciju te odbijanje starog cookieja. Desktop/mobile browser provjereni lokalno, bez isključivanja TLS provjere. Faza 3 ostaje u izradi; točan preostali opseg: docs/PHASE_3.md. Ranije upute o čekanju migracije/objave više nisu aktualne.
+
+
+## MFA/Storage nadogradnja — 1.12.2026. (još nije objavljena)
+Prije objave MFA koda pokrenuti ažurirani docs/sql/supabase-storage-setup.sql u istom razvojnom Supabase SQL Editoru kao postgres. Zatim docs/sql/verify-supabase-storage.sql: svi stupci true, posebno mfa_and_session_guards_present. Ovo je nova nadogradnja Storage funkcije, povrh već primijenjene 0005; stare Storage politike bez nove funkcije ne štite izravni pristup od AAL1/opozvanih sesija. Nakon potvrde objaviti i provjeriti novi kod.
+
+AUTH_RECOVERY_ENABLED je obična konfiguracija (zadano false), ne tajna. Ne uključivati dok Supabase Auth Site URL, redirect https://administracija-seven.vercel.app/auth/callback i dostava e-pošte nisu provjereni. Cloud/Vercel postavke su odvojene. Pozitivan recovery tok još nije testiran. Upute i ograničenja: docs/PHASE_3.md.

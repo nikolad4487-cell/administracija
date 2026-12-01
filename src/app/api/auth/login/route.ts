@@ -1,8 +1,9 @@
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
-import {tokenSessionId,mfaSatisfied} from '@/lib/server/session-policy';
+import {establishSession} from '@/lib/server/establish-session';
+import {sessionAllowed,mfaSatisfied} from '@/lib/server/session-policy';
 import {withTenant} from '@/lib/server/tenant';
-import {sessionSchema,setSession} from '@/lib/server/session-cookies';
+import {sessionSchema,setSession,pendingMfa} from '@/lib/server/session-cookies';
 import {sameOrigin} from '@/lib/server/login-security';
 export const dynamic='force-dynamic';
 export async function POST(request:Request) {
@@ -28,18 +29,12 @@ export async function POST(request:Request) {
   if(!response.ok)return fail(response.status===429?'Previše pokušaja. Pokušajte kasnije.':'E-mail ili lozinka nisu ispravni, ili račun nije potvrđen.',response.status===429?429:401);
   const provider=await response.json();
   const session=sessionSchema.parse(provider);
-  if(!mfaSatisfied(provider.user,session.access_token))return fail('Račun zahtijeva dvofaktorsku provjeru. Dovršetak MFA prijave još nije dostupan.',403);
-  const profile=await withTenant(session.user.id,async tx=>{
-   await tx`insert into adminpoint.profiles(id,display_name) values(${session.user.id},'Korisnik') on conflict(id) do nothing`;
-   const [p]=await tx`select id from adminpoint.profiles where id=${session.user.id}`;
-   if(p){
-    const sid=tokenSessionId(session.access_token);if(!sid)throw new Error('missing_session_id');
-    await tx`insert into adminpoint.auth_sessions(id,user_id) values(${sid},${session.user.id}) on conflict(id) do nothing`;
-    await tx`insert into adminpoint.auth_events(user_id,kind) values(${session.user.id},'signed_in')`;
-   }
-   return p;
-  });
-  if(!profile)return fail('Račun nije dostupan.',403);
+  if(!mfaSatisfied(provider.user,session.access_token)){
+   const profile=await withTenant(session.user.id,async tx=>{await tx`insert into adminpoint.profiles(id,display_name) values(${session.user.id},'Korisnik') on conflict(id) do nothing`;const [p]=await tx`select sessions_revoked_before from adminpoint.profiles where id=${session.user.id}`;return p;});
+   if(!profile||!sessionAllowed(session.access_token,profile.sessions_revoked_before))return fail('Račun nije dostupan.',403);
+   return pendingMfa(NextResponse.json({mfaRequired:true},{headers}),session.access_token);
+  }
+  if(!await establishSession(session))return fail('Račun nije dostupan.',403);
   return setSession(NextResponse.json({ok:true},{headers}),session);
  }catch{return fail('Usluga prijave trenutačno nije dostupna.',503);}
 }

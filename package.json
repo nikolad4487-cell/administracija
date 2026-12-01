@@ -22,7 +22,8 @@
     "test:storage:live": "node --env-file-if-exists=.env.local scripts/storage-live.mjs",
     "test:domains": "node --conditions=react-server --import tsx --test tests/*.scoping.ts",
     "test:auth:live": "node --env-file-if-exists=.env.local scripts/auth-live.mjs",
-    "db:export-auth": "node scripts/export-auth-sql.mjs"
+    "db:export-auth": "node scripts/export-auth-sql.mjs",
+    "test:mfa:live": "node --env-file-if-exists=.env.local scripts/mfa-live.mjs"
   },
   "dependencies": {
     "lucide-react": "1.84.0",

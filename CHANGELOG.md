@@ -31,3 +31,7 @@ Radni prostor s pravim projektima i obavijestima, profil, teme, HttpOnly refresh
 
 ### Prvi dio faze 3 objavljen i potvrđen
 Vercel test prijave/refresh/profile/local-global logout prošao. Lokalni browser desktop/mobile test prošao; dodani pristupačni nazivi mobilnih ikona, tema dostupna na mobitelu i ispravljen horizontalni overflow projekta. MFA/recovery/pozivnice i napredni prikazi ostaju otvoreni.
+
+
+## 1.12.2026. — nastavak faze 3, pripremljen za SQL nadogradnju
+Stvarni TOTP enrolment, MFA prijava i uklanjanje faktora, testirani na sintetičkom Supabase računu uz čišćenje. Storage helper zahtijeva MFA/cutoff/session revocation provjere; dodani PostgreSQL contract testovi. Pripremljen, zadano isključen PKCE oporavak lozinke s odvojenim recovery cookiejem. Nisu slane poruke ni mijenjane lozinke. Novi nastavak nije objavljen: najprije primijeniti novi Storage SQL. Faza 3 ostaje u izradi.

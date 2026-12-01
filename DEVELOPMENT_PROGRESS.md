@@ -1,6 +1,6 @@
 # Napredak razvoja — AdmiNova
 
-Ažurirano: 30.11.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi: docs/PROGRESS_HISTORY_2026-11-30.md.
+Ažurirano: 1.12.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi: docs/PROGRESS_HISTORY_2026-11-30.md.
 
 | Faza | Opis | Status |
 |---|---|---|
@@ -43,7 +43,7 @@ Završni `APP_TEST_URL=https://administracija-seven.vercel.app NODE_USE_ENV_PROX
 ## Granice i sljedeći rad
 Nisu korišteni stvarni poslovni podaci, poruke, plaćanja ili baze drugih aplikacija. Sintetički objekt za izravni Storage test namjerno je zadržan s pending metapodacima; jedan Next.js sintetički dokument ostaje available za operatorsko čišćenje. Ne brisati Storage metapodatke direktnim SQL-om.
 
-Stvarni DNS/TLS onboarding nove prilagođene domene nije izvršen niti su DNS zapisi mijenjani. Host/RLS i javni branding provjereni su lokalnim PostgreSQL testovima; središnja Vercel domena provjerena je uživo. Nije izvršena potpuna sigurnosna/propisna revizija, malware scanner, distribuirani rate limiting, backup/restore ili provjera svih poslovnih modula (kasnije faze). Refresh/MFA/recovery/registracija/pozivnice/globalna odjava još nisu implementirani; faza 3 nije završena. U /workspace je zasad potvrda prijave, ne poslovna nadzorna ploča. FormaPoint i SkoleHR nisu dirani.
+Stvarni DNS/TLS onboarding nove prilagođene domene nije izvršen niti su DNS zapisi mijenjani. Host/RLS i javni branding provjereni su lokalnim PostgreSQL testovima; središnja Vercel domena provjerena je uživo. Nije izvršena potpuna sigurnosna/propisna revizija, malware scanner, distribuirani rate limiting, backup/restore ili provjera svih poslovnih modula (kasnije faze). Aktualni status autentifikacije i radnog prostora nalazi se u odjeljcima faze 3 niže; faza 3 nije završena. FormaPoint i SkoleHR nisu dirani.
 
 ## Faza 3 — novi nastavak
 Pripremljeni su refresh cookie/token rotacija, app registar sesija, lokalni/globalni opoziv, provjera profila/blokade, self-profile upis, auth događaji i endpoint/form promjene lozinke s reautentifikacijom. MFA ne može biti zaobiđen AAL1 tokenom kada postoji verificiran faktor; potpuni MFA UI još nedostaje. Novi /workspace prikazuje stvarne projekte, organizacije, module, vlastite obavijesti i aktivnost prijava, profil te svijetlu/tamnu/sistemsku temu.
@@ -56,3 +56,11 @@ Nova migracija 0005 i docs/sql/supabase-auth-setup.sql su pripremljeni i ponovlj
 Korisnik je potvrdio primjenu; commit 52ade46 prenesen je na main. Nova Vercel aplikacija prošla je `test:auth:live` s obaju stvarnih testnih korisnika, spremanjem/vraćanjem profila, refreshom, globalnim opozivom A, odbijanjem starih access/refresh tokena, neovisnošću B i lokalnom odjavom B. Nisu mijenjane lozinke ili slane poruke.
 
 U Chromiumu lokalno provjereni desktop i mobilni izgled, profil, obavijesti, teme i odjava. Ispravljeno horizontalno prelijevanje mobilnog selecta i dodani pristupačni nazivi navigacije. Preglednik nije korišten za zaobilaženje certifikata cloud proxyja. Preostali opseg faze 3 je i dalje otvoren, vidi docs/PHASE_3.md; nema tvrdnje da MFA/recovery/pozivnice ili napredni prikazi već rade.
+
+
+## Nastavak faze 3 — 1.12.2026.
+Implementiran i stvarnim Supabase računom B testiran TOTP: QR/ručni unos, potvrda, dodatni korak prijave, pogrešan kod i uklanjanje faktora. Testni autentifikator uklonjen. Pripremljen PKCE e-mail oporavak s posebnim recovery cookiejem i MFA provjerom; zadano isključen, dostava/callback/reset nisu end-to-end potvrđeni i poruke nisu slane.
+
+Storage helper pooštren za MFA/cutoff/opozvane sesije. Prošlo je 25 unit, 25 DB, 10 domain/role i 16 Storage rezultata, build/TypeScript te negativne HTTP provjere novih auth ruta. Obavezna je nova primjena docs/sql/supabase-storage-setup.sql i read-only verifikacija u stvarnom Supabase projektu prije objave novog MFA koda. Ovaj nastavak još nije na main/Vercelu. Detalji i preostali opseg: docs/PHASE_3.md.
+
+Nakon ovog nastavka ponovno prošla auth/session/profile regresija s pravim Supabase računima na lokalnoj aplikaciji/bazi. Mobilni Chromium prikazuje stvarni QR, bez prelijevanja; testni faktor uklonjen, sesija odjavljena.

@@ -2,6 +2,8 @@
 -- Only loaded inside a rolled-back transaction on a loopback *_test database.
 create schema auth;
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
+create table auth.mfa_factors(id uuid primary key default gen_random_uuid(),user_id uuid not null,status text not null);
 create schema storage;
 do $$begin
  if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;

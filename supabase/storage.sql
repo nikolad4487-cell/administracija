@@ -3,14 +3,14 @@
 begin;
 select pg_advisory_xact_lock(360001);
 do $guard$ begin
- if to_regclass('storage.objects') is null or to_regprocedure('auth.uid()') is null then
+ if to_regclass('storage.objects') is null or to_regprocedure('auth.uid()') is null or to_regprocedure('auth.jwt()') is null or to_regclass('auth.mfa_factors') is null then
   raise exception 'Potreban je Supabase Auth/Storage.';
  end if;
  if not exists(select 1 from pg_class where oid='storage.objects'::regclass and relrowsecurity) then
   raise exception 'Storage RLS mora biti ukljucen.';
  end if;
- if not exists(select 1 from adminpoint_meta.schema_migrations where version='0004_document_storage.sql') then
-  raise exception 'Najprije primijenite temeljne migracije do 0004.';
+ if not exists(select 1 from adminpoint_meta.schema_migrations where version='0005_auth_sessions.sql') then
+  raise exception 'Najprije primijenite temeljne migracije do 0005.';
  end if;
  if exists(select 1 from storage.buckets where id='adminpoint-documents' and public) then
   raise exception 'Postojeci spremnik je javan; potrebna je zasebna provjera prije promjene.';
@@ -29,6 +29,14 @@ create or replace function adminpoint.storage_allowed(object_name text, required
   join adminpoint.role_permissions rp on rp.role_id=m.role_id and rp.project_id=p.id and rp.organization_id=p.organization_id
   join adminpoint.enabled_modules e on e.project_id=p.id and e.organization_id=p.organization_id and e.module_code='documents'
   where m.user_id=auth.uid() and m.active and not u.blocked and p.status='active' and e.enabled
+  -- Gateway verifies JWT signature/expiry; these claims must come from that JWT.
+  and case when auth.jwt()->>'iat' ~ '^[0-9]{1,11}$'
+   then to_timestamp((auth.jwt()->>'iat')::double precision)>=u.sessions_revoked_before else false end
+  and coalesce(auth.jwt()->>'session_id','')<>''
+  and not exists(select 1 from adminpoint.auth_sessions sess
+   where sess.id::text=auth.jwt()->>'session_id' and sess.user_id=u.id and sess.revoked_at is not null)
+  and (auth.jwt()->>'aal'='aal2' or not exists(
+   select 1 from auth.mfa_factors factor where factor.user_id=u.id and factor.status='verified'))
   and rp.permission=required_permission
   and object_name=d.organization_id::text || '/' || d.project_id::text || '/' || d.storage_key::text
   and (required_permission='documents.read'

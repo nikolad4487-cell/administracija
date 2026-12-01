@@ -31,7 +31,8 @@ try {
   await tx`insert into adminpoint.enabled_modules values(${a},${p},'documents',true),(${b},${q},'documents',true)`;
   await tx`insert into adminpoint.documents(organization_id,project_id,storage_key,filename,mime_type,size_bytes) values(${a},${p},${key},'a.txt','text/plain',10),(${b},${q},${keyB},'b.txt','text/plain',10)`;
   const path=`${a}/${p}/${key}`,foreign=`${b}/${q}/${keyB}`;
-  const asUser=async(id:string,role='authenticated')=>{await tx`reset role`;await tx`select set_config('request.jwt.claim.sub',${id},true)`;if(role==='anon')await tx`set local role anon`;else await tx`set local role authenticated`;};
+  const sid=randomUUID(),issued=Math.floor(Date.now()/1000);
+  const asUser=async(id:string,role='authenticated',claims:Record<string,unknown>={})=>{await tx`reset role`;await tx`select set_config('request.jwt.claim.sub',${id},true)`;await tx`select set_config('request.jwt.claims',${JSON.stringify({sub:id,iat:issued,session_id:sid,aal:'aal1',...claims})},true)`;if(role==='anon')await tx`set local role anon`;else await tx`set local role authenticated`;};
   await asUser(u);
   await t.test('authorized pending object insert succeeds',async()=>{await tx`insert into storage.objects(bucket_id,name) values('adminpoint-documents',${path}) returning id`;});
   await t.test('foreign object insert blocked despite broad policy',async()=>{await assert.rejects(tx.savepoint(async sp=>{await sp`insert into storage.objects(bucket_id,name) values('adminpoint-documents',${foreign})`;}),{code:'42501'});});
@@ -40,6 +41,29 @@ try {
   await t.test('overwrite and delete blocked even with broad permissive policy',async()=>{assert.equal((await tx`update storage.objects set name=name where bucket_id='adminpoint-documents' returning id`).length,0);assert.equal((await tx`delete from storage.objects where bucket_id='adminpoint-documents' returning id`).length,0);});
   await t.test('disabled module immediately hides object',async()=>{await tx`reset role`;await tx`update adminpoint.enabled_modules set enabled=false where project_id=${p}`;await asUser(u);assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,0);await tx`reset role`;await tx`update adminpoint.enabled_modules set enabled=true where project_id=${p}`;});
   await t.test('blocked user immediately loses storage access',async()=>{await tx`update adminpoint.profiles set blocked=true where id=${u}`;await asUser(u);assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,0);await tx`reset role`;await tx`update adminpoint.profiles set blocked=false where id=${u}`;});
+  await t.test('verified MFA requires AAL2 for direct Storage access',async()=>{
+   await tx`reset role`;await tx`insert into auth.mfa_factors(user_id,status) values(${u},'verified')`;
+   await asUser(u);assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,0);
+   await asUser(u,'authenticated',{aal:'aal2'});assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,1);
+   await tx`reset role`;await tx`delete from auth.mfa_factors where user_id=${u}`;
+  });
+  await t.test('revoked session denied even with fresh AAL2 JWT',async()=>{
+   await tx`insert into adminpoint.auth_sessions(id,user_id,revoked_at) values(${sid},${u},now())`;
+   await asUser(u,'authenticated',{aal:'aal2',iat:issued+60});assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,0);
+   await tx`reset role`;await tx`delete from adminpoint.auth_sessions where id=${sid}`;
+  });
+  await t.test('global cutoff rejects old JWT; new session allowed',async()=>{
+   await tx`update adminpoint.profiles set sessions_revoked_before=to_timestamp(${issued}) where id=${u}`;
+   await asUser(u,'authenticated',{iat:issued-1});assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,0);
+   await asUser(u,'authenticated',{iat:issued+1});assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,1);
+   await tx`reset role`;await tx`update adminpoint.profiles set sessions_revoked_before='epoch' where id=${u}`;
+  });
+  await t.test('missing or malformed JWT claims fail closed',async()=>{
+   for(const claims of [{iat:null},{iat:'invalid'},{session_id:null}]){
+    await asUser(u,'authenticated',claims);assert.equal((await tx`select * from storage.objects where bucket_id='adminpoint-documents'`).length,0);
+   }
+   await tx`reset role`;
+  });
   await t.test('anonymous denied for private bucket, other bucket policy preserved',async()=>{
    await tx`insert into storage.buckets(id,name,public) values('unrelated','unrelated',false)`;
    await tx`insert into storage.objects(bucket_id,name) values('unrelated','example')`;

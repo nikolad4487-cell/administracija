@@ -8,6 +8,7 @@ export default function LoginForm() {
   try {
    const response=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:String(fields.get('email')||'').trim(),password:fields.get('password')})});
    const data=await response.json();if(!response.ok){setError(data.error||'Prijava nije uspjela.');return;}
+   if(data.mfaRequired){router.replace('/mfa');return;}
    router.replace('/workspace');router.refresh();
   }catch{setError('Veza nije uspjela. Pokušajte ponovno.');}finally{setBusy(false);}
  }}>
