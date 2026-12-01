@@ -7,7 +7,7 @@ Ažurirano: 1.12.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi:
 | 1 | Kreiranje novog projekta | testirano |
 | 2 | Centralizirana arhitektura i baza podataka | implementirano i testirano — infrastrukturni opseg |
 | 3 | Autentifikacija i korisničko sučelje | u izradi — sesije, profil i radni prostor objavljeni i testirani |
-| 4 | Superadministracija i modularni sustav | nije započeto |
+| 4 | Superadministracija i modularni sustav | u izradi na korisnikov zahtjev — registar modula i osnovni Dokumenti, čeka SQL/objavu |
 | 5 | CRM i poslovna administracija | nije započeto |
 | 6 | ERP, financije i poslovanje | nije započeto |
 | 7 | Zaposlenici, organizacija i projekti | nije započeto |
@@ -72,3 +72,11 @@ GitHub main i Vercel imaju novi MFA kod (fee9271). Stvarni Vercel/Supabase testo
 
 ## Ispravak otvaranja projekta — 1.12.2026.
 Prijavljeni klik na Storage TEST A reproduciran: autorizirani zahtjev je vraćao 200, ali je kartica samo odabirala projekt i ponovno prikazivala isti popis. Kartice sada otvaraju zaseban pregled projekta s pravim nazivom, organizacijom, opisom, postavkama i aktiviranim modulima. Dodani povratak na popis, projektna navigacija i stvarne obavijesti; selector može otvoriti i jedini/default projekt. Nisu dodijeljene nove ovlasti niti prikazani nedovršeni poslovni moduli kao funkcionalna administracija. Build/TypeScript i desktop/mobile Chromium provjera prošli su, uključujući otvaranje, povratak i browser back/forward. Prije izmjene potvrđeno je da A/B vide vlastiti projekt (200), a tuđi je 404.
+
+
+## Moduli i inventar FormaPointa — 1.12.2026.
+Na nov zahtjev korisnika priprema modula počinje prije dovršetka preostalog dijela faze 3; ona se ne smatra završenom. Dodana migracija 0006 i katalog 37 modula s realnim statusima, kontrolirana projektna aktivacija, ovisnosti i audit te UI modula. Dostupni su osnovni Dokumenti; ostali moduli nisu predstavljeni kao implementirani. Dodani su dokumentni popis/pretraživanje/cursor i obrazac prijenosa/preuzimanja uz HttpOnly cookie i Origin provjeru. Potrebna je primjena SQL-a prije nove objave; detalji: docs/PHASE_4.md.
+
+Pronađen i read-only pregledan nikolad4487-cell/formapoint na 252917dadc3cd572aa2d1ae794aa0c1950e014d6. Potpuna mapa pronađenih administratorskih ruta i bitnih tokova: FORMAPOINT_INTEGRATION.md / docs/formapoint-feature-map.json. Veza s dostavljenim Vercel deploymentom nije neovisno potvrđena. Izvorni FormaPoint checkout nije izmijenjen, njegove skripte/baza/naplata/e-pošta nisu pokretani; adapter nije povezan. SkoleHR nije diran.
+
+Testovi nastavka prošli: 32 DB, 16 Storage, 10 domain/role, 25 unit, build/TypeScript i ponovljena SQL instalacija/verifikacija. Lokalni browser potvrdio je registar, stvarnu aktivaciju/isključivanje, dokumentni UI, isključeni URL/API, CSRF/invalid Bearer zabrane i mobilni prikaz. Modul vraćen na prethodno stanje, sesije odjavljene; datoteke nisu slane. Prethodna workspace browser regresija prošla. Pozitivni browser upload/download na objavljenom sustavu čeka SQL i objavu.

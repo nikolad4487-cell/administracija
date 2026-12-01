@@ -1,6 +1,7 @@
 # Moduli
-Poslovni moduli još nisu implementirani niti aktivirani. Početna stranica prikazuje samo razvojne temelje; nema lažnih statistika ni praznih akcija.
 
-Planirani moduli i detaljan opseg: docs/REQUIREMENTS.md (moduli 1–30). Faze 5–9 grupiraju CRM/DMS/e-poštu/ugovore; ERP/financije/nabavu/skladište; HR/projekte/kalendar; podršku/portale; automatizaciju/analitiku/ovlasti.
+Registar sadrži 37 opisanih modula. Osnovni Dokumenti imaju status available; ostali poslovni moduli i FormaPoint adapter su planned. Planirani modul nije funkcionalan proizvod i ne može se uključiti. Dokumenti podržavaju privatni prijenos, popis, pretraživanje, stranice rezultata i potpisano preuzimanje; napredni DMS još slijedi.
 
-Registar u fazi 4 sadržavat će verziju, kategoriju, ovisnosti i dozvole. Isključivanje modula mora blokirati UI, URL, API, poslove i pretragu, uz očuvanje podataka.
+Projektna aktivacija traži project.manage i project.read, prolazi kroz kontroliranu SQL funkciju i ostavlja audit. Ovisnosti i obrnute ovisnosti provjeravaju se pod zaključavanjem projekta. Isključivanje ne briše podatke. URL/API/navigacija Dokumenata provjeravaju uključeni modul i korisničke ovlasti; pozadinski poslovi i globalna tražilica još nisu implementirani.
+
+Implementacija, SQL preduvjeti, testovi i preostalo: docs/PHASE_4.md. Puni izvorni opseg: docs/REQUIREMENTS.md. FormaPoint inventar i mapiranje: FORMAPOINT_INTEGRATION.md. Nisu implementirani svi moduli samo zato što imaju zapis u registru.

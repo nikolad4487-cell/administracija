@@ -41,3 +41,6 @@ Domene: docs/DOMAINS.md. Projektni read API: `/api/v1/projects`, zahtijeva provj
 
 
 Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnja: docs/sql/supabase-storage-setup.sql (uključuje 0004 i privatne Storage politike). Lokalno testirano; na stvarnom Supabase projektu primjena i end-to-end provjera još nisu potvrđene.
+
+
+Registar modula i dokumentni UI (čeka SQL prije objave): [docs/PHASE_4.md](docs/PHASE_4.md). Inventar FormaPoint funkcionalnosti i budućeg adaptera: [FORMAPOINT_INTEGRATION.md](FORMAPOINT_INTEGRATION.md).

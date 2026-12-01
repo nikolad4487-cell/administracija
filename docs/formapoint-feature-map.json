@@ -1,0 +1,178 @@
+{
+  "repository": "nikolad4487-cell/formapoint",
+  "revision": "252917dadc3cd572aa2d1ae794aa0c1950e014d6",
+  "source": "src/main.tsx",
+  "deploymentConnectionVerified": false,
+  "routes": [
+    {
+      "route": "/admin",
+      "module": "dashboard",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/narudzbe",
+      "module": "orders",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/narudzbe/:id",
+      "module": "orders",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/usluge",
+      "module": "catalog",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/usluge/nova",
+      "module": "catalog",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/usluge/:id",
+      "module": "catalog",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/stranice",
+      "module": "content",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/portfolio",
+      "module": "content",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/newsletter",
+      "module": "newsletter",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/vizualni-identitet",
+      "module": "branding",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/upiti",
+      "module": "support",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/kategorije",
+      "module": "catalog",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/ponude",
+      "module": "invoices",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/placanja",
+      "module": "payments",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/korisnici",
+      "module": "access",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/korisnici/:id",
+      "module": "access",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/kuponi",
+      "module": "promotions",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/audit-log",
+      "module": "audit",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/izvjestaji",
+      "module": "analytics",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/seo",
+      "module": "seo",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/postavke",
+      "module": "settings",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/dizajn-sustav",
+      "module": "branding",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/poruke",
+      "module": "communications",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/poruke/:id",
+      "module": "communications",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/datoteke",
+      "module": "documents",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/podrska",
+      "module": "support",
+      "adapterStatus": "not_connected"
+    },
+    {
+      "route": "/admin/obavijesti",
+      "module": "notifications",
+      "adapterStatus": "not_connected"
+    }
+  ],
+  "edgeFunctions": [
+    "admin-tools",
+    "ai-assistant",
+    "checkout",
+    "contact",
+    "download",
+    "notify",
+    "portfolio-download",
+    "promotions",
+    "stripe-webhook",
+    "upload"
+  ],
+  "serverApis": [
+    "indexnow.js",
+    "public.js",
+    "seo.js",
+    "webmail-sync.js"
+  ],
+  "literalFrontendRpcCalls": [
+    "admin_summary",
+    "admin_users",
+    "checkout_options",
+    "configure_aircash_method",
+    "configure_bank_method",
+    "discount_banner",
+    "price_schedule_health",
+    "promotion_new_subscribers_ready",
+    "quote_payment_pricing",
+    "refresh_service_prices",
+    "registration_profile_ready",
+    "review_portfolio_file",
+    "seo_public_data",
+    "set_discount_banner",
+    "unsubscribe_newsletter"
+  ]
+}

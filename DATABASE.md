@@ -21,3 +21,6 @@ Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnj
 
 
 0005_auth_sessions.sql dodaje profiles.sessions_revoked_before, own display_name INSERT/UPDATE kolumne/RLS, auth_events, auth_sessions i ograničene SECURITY DEFINER funkcije vlastite/globalne revokacije. Nema javnih admin grantova ni automatskog članstva. Detalji: docs/PHASE_3.md.
+
+
+Migracija 0006_module_registry.sql proširuje adminpoint.modules metapodacima i statusima; dodaje kontroliranu set_project_module funkciju. Ne daje korisnicima izravan upis u katalog/aktivacije, ne dodjeljuje članstva ni project.manage i ne mijenja FormaPoint shemu. Audit aktivacija koristi postojeći trigger. Priprema SQL Editora: docs/sql/supabase-modules-setup.sql i verify-supabase-modules.sql.

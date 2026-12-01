@@ -43,3 +43,7 @@ Nakon potvrđene Storage SQL nadogradnje fee9271 prenesen je na main/Vercel. Stv
 
 ### 1.12.2026. — kartica projekta otvara pregled
 Ispravljen prividno neaktivan klik na projekt: sada se otvara njegov pregled umjesto istog popisa. Navigacija i povratak rade na računalu i mobitelu, uz postojeću serversku provjeru članstva/RLS-a. Puni poslovni moduli ostaju u svojim razvojnim fazama.
+
+
+## 1.12.2026. — pripremljen registar modula i dokumentni UI
+Migracija 0006, katalog s realnim planned/available statusima, kontrolirana projektna aktivacija s auditom/ovisnostima te dokumentni popis/pretraživanje/cursor i browser prijenos/preuzimanje. Cookie mutacije traže Origin; Bearer klijenti ostaju podržani. Dodan inventar FormaPoint izvornika bez izmjena ili povezivanja njegove aplikacije/baze. Nova objava čeka SQL primjenu i provjeru. Nisu implementirani svi planirani moduli.
