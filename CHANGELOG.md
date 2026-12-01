@@ -35,3 +35,7 @@ Vercel test prijave/refresh/profile/local-global logout prošao. Lokalni browser
 
 ## 1.12.2026. — nastavak faze 3, pripremljen za SQL nadogradnju
 Stvarni TOTP enrolment, MFA prijava i uklanjanje faktora, testirani na sintetičkom Supabase računu uz čišćenje. Storage helper zahtijeva MFA/cutoff/session revocation provjere; dodani PostgreSQL contract testovi. Pripremljen, zadano isključen PKCE oporavak lozinke s odvojenim recovery cookiejem. Nisu slane poruke ni mijenjane lozinke. Novi nastavak nije objavljen: najprije primijeniti novi Storage SQL. Faza 3 ostaje u izradi.
+
+
+### 1.12.2026. — potvrđena objava MFA nastavka
+Nakon potvrđene Storage SQL nadogradnje fee9271 prenesen je na main/Vercel. Stvarni Storage/auth/MFA testovi prošli su, uključujući izravne AAL1/AAL2 i opozvani JWT zabrane. Testni faktor uklonjen; e-mail recovery ostaje isključen. Auth/MFA skripte sada imaju opcijske izravne Storage regresijske provjere.

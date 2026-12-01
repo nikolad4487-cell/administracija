@@ -61,6 +61,10 @@ U Chromiumu lokalno provjereni desktop i mobilni izgled, profil, obavijesti, tem
 ## Nastavak faze 3 — 1.12.2026.
 Implementiran i stvarnim Supabase računom B testiran TOTP: QR/ručni unos, potvrda, dodatni korak prijave, pogrešan kod i uklanjanje faktora. Testni autentifikator uklonjen. Pripremljen PKCE e-mail oporavak s posebnim recovery cookiejem i MFA provjerom; zadano isključen, dostava/callback/reset nisu end-to-end potvrđeni i poruke nisu slane.
 
-Storage helper pooštren za MFA/cutoff/opozvane sesije. Prošlo je 25 unit, 25 DB, 10 domain/role i 16 Storage rezultata, build/TypeScript te negativne HTTP provjere novih auth ruta. Obavezna je nova primjena docs/sql/supabase-storage-setup.sql i read-only verifikacija u stvarnom Supabase projektu prije objave novog MFA koda. Ovaj nastavak još nije na main/Vercelu. Detalji i preostali opseg: docs/PHASE_3.md.
+Storage helper pooštren za MFA/cutoff/opozvane sesije. Prošlo je 25 unit, 25 DB, 10 domain/role i 16 Storage rezultata, build/TypeScript te negativne HTTP provjere novih auth ruta. Korisnik je potvrdio novu primjenu docs/sql/supabase-storage-setup.sql i verifikaciju u stvarnom Supabase projektu; commit fee9271 prenesen je na main, a nove rute dostupne su na Vercelu. Detalji i preostali opseg: docs/PHASE_3.md.
 
 Nakon ovog nastavka ponovno prošla auth/session/profile regresija s pravim Supabase računima na lokalnoj aplikaciji/bazi. Mobilni Chromium prikazuje stvarni QR, bez prelijevanja; testni faktor uklonjen, sesija odjavljena.
+
+
+## MFA nastavak objavljen i potvrđen — 1.12.2026.
+GitHub main i Vercel imaju novi MFA kod (fee9271). Stvarni Vercel/Supabase testovi prošli su Storage upload/download i izolaciju, auth/profile/refresh/local-global logout te puni TOTP tijek sa sintetičkim A. Izravni Storage nakon verificiranog faktora odbija AAL1, dopušta AAL2 i nakon opoziva odbija stari app JWT. Testni autentifikator uklonjen; poruke nisu slane, lozinke nisu mijenjane. Dodane su ponovljive opt-in Storage provjere u auth/MFA skripte. E-mail recovery na Vercelu ostaje isključen i faza 3 nije završena. Detalji: docs/PHASE_3.md.
