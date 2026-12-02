@@ -47,3 +47,5 @@ Registar modula i osnovni dokumentni UI (objavljeno i testirano): [docs/PHASE_4.
 
 
 FormaPoint read-only povezivanje (pripremljeno; čeka SQL i source prijavu): [upute](FORMAPOINT_INTEGRATION.md). AdmiNova SQL: docs/sql/supabase-formapoint-setup.sql; provjera: docs/sql/verify-supabase-formapoint.sql.
+
+Potpuna FormaPoint administracija (lokalno implementirano, čeka migraciju 0008 i produkcijsku provjeru): [aktivacija i granice](docs/FORMAPOINT_ADMINISTRATION.md). Build automatski reproducibilno instalira i gradi administratorsku integracijsku komponentu; njezini testovi: `npm run test:formapoint-ui`.

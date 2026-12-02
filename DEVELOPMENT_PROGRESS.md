@@ -14,7 +14,7 @@ Ažurirano: 1.12.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi:
 | 8 | Korisnička podrška i portali | nije započeto |
 | 9 | Automatizacija, izvještaji i napredne funkcionalnosti | nije započeto |
 | 10 | Sigurnost, lokalizacija i testiranje | nije započeto |
-| 11 | Integracija FormaPointa | read-only adapter objavljen na izričit zahtjev; čeka source prijavu i pozitivan dohvat |
+| 11 | Integracija FormaPointa | read-only objavljen; puna administracija implementirana lokalno, čeka SQL 0008 / objavu / source provjeru |
 | 12 | Završno testiranje i povezivanje domena | nije započeto |
 
 ## Faza 1
@@ -100,3 +100,18 @@ Provjere pripreme: 30 unit rezultata, prethodne 32 DB provjere i 11 FormaPoint D
 Nakon korisničke potvrde c762765 prenesen je na GitHub main i nova ruta potvrđena je na Vercelu. Objavljena ruta odbija neautenticirani pristup (401), cross-origin POST (403) i neispravan projektni ID (400); health je 200/ready/connected. To ne potvrđuje source podatke ili vlasnikovu prijavu. admin@formapoint.online nije dostupan kroz sintetičke testne vjerodajnice, pa vlasnik treba u AdmiNovi otvoriti svoj novi FormaPoint projekt i osobno završiti odvojenu FormaPoint administratorsku prijavu. Lozinka nije tražena u chatu, novi korisnik nije promoviran preko testnog računa. Cloud allowlist još ne uključuje source host; to nije dokaz Vercel mrežne blokade.
 
 Na novom Vercelu provjeren je i postojeći sintetički račun A: vlastiti projekt otvara 200, zasebni vlasnikov FormaPoint API vraća 404. Testna sesija uspješno je lokalno odjavljena. Nisu korišteni source administratorski podatci niti čitani njegovi poslovni zapisi.
+
+
+## Potpuna FormaPoint administracija — priprema 1.12.2026.
+Na novi izričit zahtjev uključene su sve 27 izvorne administratorske rute i obrasci kroz zasebnu integracijsku UI komponentu i kontrolirani BFF. Javna stranica/portal nisu preseljeni; izvorni repo/baza/DNS nisu izmijenjeni. Poslovna pravila i korisnički RLS ostaju u izvorniku; source JWT ostaje HttpOnly. Dodana migracija 0008 za eksplicitni puni pristup i privremeni ograničeni prijenos velikih multipart tijela. Atomski setup i verifikacija nalaze se u docs/sql/supabase-formapoint-administration.sql i verify-formapoint-administration.sql; SQL treba primijeniti u AdmiNova bazi prije nove objave.
+
+Prošli su build/TypeScript, 34 unit, 52 DB, 16 Storage, 10 domain/role i 69 izvornih UI testova. Izvorni SQL poslovni testovi izvršeni su u odvojenom disposable PostgreSQL-u: 462 tvrdnje prošle su, bez pristupa živoj poslovnoj bazi. Stvarno source povezivanje nije potvrđeno: Cloud source hostovi blokirani su CONNECT 403, spremljeni mrežni nacrt nije aktivan, vlasnikovi source kredencijali nisu dostupni. Faza 11 ostaje otvorena; faza 3 nastavlja se nakon korisnikove potvrde povezivanja. Detalji, granice i rollback: docs/FORMAPOINT_ADMINISTRATION.md.
+
+Chromium provjera s jasno sintetičkim gatewayem prošla je sve 27 izvorne admin rute, novi prazan obrazac usluge i spremanje 12,34 EUR kao 1234 centa, stvarni obrazac kategorije, 5 MiB multipart dijeljenje i mobilni prikaz. Nema source tokena u lokalnoj pohrani ni Authorization markera u zahtjevima prema BFF-u. Ova provjera nije produkcijski source E2E.
+
+
+## Ispravak Vercel builda — 2.12.2026.
+Vercel preview grane feat/formapoint-administration na 2027f85 nije instalirao devDependencies u ugniježđenoj FormaPoint komponenti, pa TypeScript nije pronašao vite/client. Build skripta sada koristi npm ci --include=dev za tu komponentu. Cijeli build Vite + Next.js prošao je lokalno uz NODE_ENV=production i npm_config_omit=dev. Time je provjeren izostavljeni produkcijski način instalacije; novi Vercel rezultat još čeka objavu. Ovaj ispravak ne mijenja bazu ni potrebu za migracijom 0008 prije pune produkcijske administracije.
+
+
+Vercel je potvrdio uspješan preview build commita de29806. GitHub CI prošao je DB/domain/Storage/unit/native UI testove, build i typecheck, ali pao na HTTP smoke koraku. Lokalno reproducirano: stari smoke zahtjev za cookie dokumentnu mutaciju nije slao Origin pa ga je novija CSRF zaštita ispravno odbijala s 403 prije provjere prijave. Smoke sada šalje isti Origin za provjeru 401 i odvojeno zahtijeva 403 za strani Origin. Uz to, očito neispravan Bearer koji nije trodijelni JWT odbija se prije mrežnog Auth poziva; oblik nije dokaz autentikacije, Supabase i dalje verificira svaki prihvaćen kandidat. Lokalni build, 34 unit i cijeli HTTP smoke prošli su nakon ispravka. Produkcijska aktivacija pune administracije i source E2E i dalje nisu potvrđeni.

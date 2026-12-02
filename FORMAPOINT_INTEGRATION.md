@@ -1,3 +1,5 @@
+> Aktualni nastavak: **puna administracija implementirana lokalno; nije još produkcijski aktivirana/provjerena**. Aktivacija SQL 0008, opseg svih 27 ruta, sigurnost, testovi i rollback: [docs/FORMAPOINT_ADMINISTRATION.md](docs/FORMAPOINT_ADMINISTRATION.md). Raniji odjeljci niže opisuju inventar i prethodnu read-only objavu.
+
 # FormaPoint — inventar i plan povezivanja
 
 Analiza izvornog koda repozitorija [nikolad4487-cell/formapoint](https://github.com/nikolad4487-cell/formapoint/tree/252917dadc3cd572aa2d1ae794aa0c1950e014d6), commit `252917dadc3cd572aa2d1ae794aa0c1950e014d6`, 1.12.2026. Korisnik je dostavio Vercel projekt carnet-s-projects/formapoint i zatražio module za FormaPoint. Repozitorij je pronađen pod istim GitHub vlasnikom; veza ovog commita s navedenim Vercel deploymentom nije neovisno potvrđena. Inventar opisuje kod, ne jamči da je svaka funkcionalnost postavljena ili ispravno konfigurirana na produkciji. Nisu korištene FormaPoint vjerodajnice ni baza, nisu pokrenute njegove skripte, instalacije, build ili deploy. Radni checkout izvornika ostao je neizmijenjen.

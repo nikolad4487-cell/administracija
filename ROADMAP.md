@@ -20,3 +20,5 @@ Potpuni kriteriji i funkcionalnosti svake faze nalaze se u docs/REQUIREMENTS.md.
 
 
 1.12.2026.: na naknadni izričit zahtjev „poveži forma point” priprema se izolirani read-only adapter prije dovršetka ranijih faza. To ne zatvara preostale obveze niti mijenja izvorni FormaPoint/SkoleHR. Aktivno povezivanje traži zasebnu SQL pripremu/prijavu/provjeru; vidi FORMAPOINT_INTEGRATION.md.
+
+1.12.2026.: korisnik je izričito zatražio cijelu administraciju s admin.formapoint.online u postojećem projektnom prikazu prije nastavka faze 3. Puni izvorni administratorski prikaz i BFF implementirani su lokalno; migracija 0008 / objava / pozitivan source dohvat ostaju uvjeti aktivacije. Detalji: docs/FORMAPOINT_ADMINISTRATION.md. Preostale faze nisu proglašene dovršenima.

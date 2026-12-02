@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
-    "build": "next build",
+    "build": "node scripts/build-formapoint-ui.mjs && next build",
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
@@ -26,7 +26,10 @@
     "test:mfa:live": "node --env-file-if-exists=.env.local scripts/mfa-live.mjs",
     "db:export-modules": "node scripts/export-modules-sql.mjs",
     "test:modules:live": "node --env-file-if-exists=.env.local scripts/modules-live.mjs",
-    "db:export-formapoint": "node scripts/export-formapoint-sql.mjs"
+    "db:export-formapoint": "node scripts/export-formapoint-sql.mjs",
+    "build:formapoint": "node scripts/build-formapoint-ui.mjs",
+    "db:export-formapoint-admin": "node scripts/export-formapoint-admin-sql.mjs",
+    "test:formapoint-ui": "npm test --prefix integrations/formapoint-ui"
   },
   "dependencies": {
     "lucide-react": "1.84.0",
