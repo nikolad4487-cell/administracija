@@ -377,6 +377,65 @@
       "sender_id",
       "body",
       "created_at"
+    ],
+    "service_options": [
+      "id",
+      "service_id",
+      "name"
+    ],
+    "service_option_values": [
+      "id",
+      "option_id",
+      "name",
+      "price_cents"
+    ],
+    "service_price_schedules": [
+      "id",
+      "service_id",
+      "service_name",
+      "category_name",
+      "new_price_cents",
+      "starts_at",
+      "status",
+      "note",
+      "created_by",
+      "created_at",
+      "applied_at",
+      "old_price_cents",
+      "last_error",
+      "package_plan"
+    ],
+    "service_price_history": [
+      "id",
+      "service_id",
+      "old_cents",
+      "new_cents",
+      "actor",
+      "created_at"
+    ],
+    "newsletter_deliveries": [
+      "id",
+      "campaign_id",
+      "subscriber_id",
+      "status",
+      "attempts",
+      "locked_at",
+      "last_error",
+      "sent_at",
+      "created_at"
+    ],
+    "birthday_promotion_settings": [
+      "id",
+      "active",
+      "name",
+      "kind",
+      "value",
+      "validity_days",
+      "subject",
+      "message",
+      "image_url",
+      "created_by",
+      "updated_at"
     ]
   },
   "functions": {
@@ -443,6 +502,17 @@
       "p_id",
       "p_result",
       "p_reason"
+    ],
+    "cancel_service_price": [
+      "p_id"
+    ],
+    "set_promotion_new_subscribers": [
+      "p_campaign",
+      "p_enabled"
+    ],
+    "set_discount_banner": [
+      "p_id",
+      "p_enabled"
     ]
   }
 }

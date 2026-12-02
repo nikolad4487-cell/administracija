@@ -126,6 +126,6 @@ export async function mutateRecord(request:Request,project:string,body:unknown):
   }
   if(spec.code==='work_orders'&&data.status==='dovršeno'&&previous?.status!=='dovršeno')throw new FpError(409,'Završetak proizvodnje zahtijeva potvrdu utroška i ulaza gotovog proizvoda.');
   if(input.action==='create'){const [row]=await tx`insert into adminpoint.business_records(organization_id,project_id,module_code,resource,data,created_by) values(${ctx.project.organization_id},${project},${spec.module},${spec.code},${tx.json(data as never)},${ctx.identity.id}) returning id,revision`;return {ok:true,...row};}
-  const [row]=await tx`update adminpoint.business_records set data=${tx.json(data as never)} where id=${input.id!} and project_id=${project} returning id,revision`;return {ok:true,...row};
+  const [row]=await tx`update adminpoint.business_records set data=data||${tx.json(data as never)} where id=${input.id!} and project_id=${project} returning id,revision`;return {ok:true,...row};
  });
 }

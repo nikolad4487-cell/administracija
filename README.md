@@ -2,7 +2,7 @@
 
 Samostalna poslovna aplikacija s organizacijama, projektima, modularnim ovlastima i povezanim vanjskim izvorima. Aktualni prioritet su svi moduli iz ranijih faza 5–9 i FormaPoint funkcije u zajedničkom AdmiNova sučelju.
 
-Radna grana uvodi 35 izvornih poslovnih modula i 68 tipiziranih evidencija, bez iframea i zasebnog FormaPoint UI builda. Temeljne evidencije i ključni postupci nisu potpuni ERP/CRM: napredni procesi i pozitivna provjera izvornog FormaPointa ostaju otvoreni. Točan opseg i aktivacija: [NATIVE_MODULES.md](docs/NATIVE_MODULES.md). Produkcijska main objava još koristi prethodnu verziju dok se ne primijene nove migracije i serverski ključ.
+Radna grana uvodi 35 izvornih poslovnih modula i 74 tipizirane evidencije, bez iframea i zasebnog FormaPoint UI builda. Temeljne evidencije i ključni postupci nisu potpuni ERP/CRM: napredni procesi i pozitivna provjera izvornog FormaPointa ostaju otvoreni. Točan opseg i aktivacija: [NATIVE_MODULES.md](docs/NATIVE_MODULES.md). Produkcijska main objava još koristi prethodnu verziju dok se ne primijene nove migracije i serverski ključ.
 
 ## Razvoj
 

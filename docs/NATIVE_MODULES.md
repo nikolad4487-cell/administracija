@@ -49,3 +49,12 @@ Prije primjene/objave postojeća objava ostaje nepromijenjena. Nakon nadogradnje
 Dodani su Kanban za ugovorene statuse, mjesečni kalendar za sastanke/rokove i povezane evidencije u detaljima zapisa. Klik na povezanu aktivnost ili narudžbu otvara točan zapis i odgovarajući AdmiNova modul; čitanje ponovno provjerava uključivanje i ovlasti. Prikazi koriste trenutačnu stranicu rezultata (najviše 50), uz jasno označeno ograničenje i stranice/pretragu. Kanban je pregled; promjene statusa i dalje prolaze postojeće obrasce/poslovne postupke. Nema povlačenja kartice koje bi zaobišlo izvorna pravila.
 
 Uređivanje datuma čuva stvarni vremenski trenutak pri povratnom spremanju u vremenskoj zoni uređaja; datum s drugim UTC pomakom uspoređuje se po stvarnom trenutku. Kalendar i vremenske oznake pregleda trenutačno koriste Europe/Zagreb. Potpuna konfigurabilna projektna lokalizacija ostaje otvorena.
+
+
+## Nastavak FormaPoint kataloga i promocija
+
+Dodatnih šest tipiziranih evidencija (ukupno 74): opcije usluga, vrijednosti opcija, raspored i povijest cijena, dostava newslettera i postojeće postavke rođendanskih promocija. Izvorne evidencije i postupci koriste stvarne izvorne tablice/RPC ugovore; njihov provjereni schema fixture proširen je iz istog izoliranog SQL izvoza, bez poslovnih redaka. Novi postupci otkazuju zakazanu cijenu, uključuju/isključuju nove potvrđene pretplatnike u promociji te postavljaju/uklanjaju javni banner kupona. Source pravila, privole i ovlasti ostaju na snazi. Slanje ili promjena javnog bannera nisu izvršeni na živom sustavu radi testiranja.
+
+Samostalni katalog također podržava opcije i njihove vrijednosti. Promjena njegove cijene transakcijski bilježi nepromjenjivu povijest; uređivanje ne briše serverske podatke o paketima. Raspored cijena/dostava kampanja/rođendanske postavke u ovom koraku čitaju povezani izvor, a ne predstavljaju dovršen samostalni scheduler ili mail provider.
+
+Aktualni SQL bundle uključuje i 0021. Ako je prethodni bundle već primijenjen, cijeli se može sigurno ponoviti; verifikacija mora potvrditi i novu migraciju.
