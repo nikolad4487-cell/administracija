@@ -1,0 +1,13 @@
+'use client';
+import {useEffect,useState} from 'react';
+import Link from 'next/link';
+import {resources} from '@/lib/business/catalog';
+export default function RelatedRecords({projectId,resource,record,readableModules}:{projectId:string;resource:string;record:string;readableModules:string[]}){
+ const links=resources.flatMap(r=>readableModules.includes(r.module)?r.fields.filter(f=>f.reference===resource).map(f=>({resource:r,field:f.key})):[]);
+ return links.length?<section className="work-panel"><h2>Povezane evidencije</h2>{links.map(link=><RelatedList key={link.resource.code+link.field} projectId={projectId} code={link.resource.code} module={link.resource.module} title={link.resource.title} relation={link.field} record={record}/>)}</section>:null;
+}
+function RelatedList({projectId,code,module,title,relation,record}:{projectId:string;code:string;module:string;title:string;relation:string;record:string}){
+ const [rows,setRows]=useState<Record<string,unknown>[]|null>(null),[error,setError]=useState(''),[next,setNext]=useState<number|null>(null),[offset,setOffset]=useState(0);
+ useEffect(()=>{const abort=new AbortController();setRows(null);setError('');fetch(`/api/v1/projects/${projectId}/business?`+new URLSearchParams({resource:code,relation,record,offset:String(offset)}),{signal:abort.signal}).then(async response=>{const body=await response.json();if(!response.ok)throw Error(response.status===403||response.status===404?'Evidencija nije dostupna vašem računu.':body.error);setRows(body.rows);setNext(body.nextOffset);}).catch(e=>{if(e.name!=='AbortError')setError(e.message);});return()=>abort.abort();},[projectId,code,relation,record,offset]);
+ return <div className="business-related"><h3>{title}</h3>{error?<p className="work-muted">{error}</p>:rows===null?<p role="status">Učitavanje poveznica…</p>:rows.length?<><ul>{rows.map(row=><li key={String(row.id)}><Link href={'/workspace?'+new URLSearchParams({project:projectId,view:module,resource:code,record:String(row.id)})}>{String(row.name||row.subject||row.number||row.title||row.status||'Otvori zapis')}</Link>{row.created_at!=null&&<small> · {new Date(String(row.created_at)).toLocaleDateString('hr-HR',{timeZone:'Europe/Zagreb'})}</small>}</li>)}</ul>{(offset>0||next!==null)&&<div className="project-actions"><button className="button secondary-button" disabled={offset===0} onClick={()=>setOffset(n=>Math.max(0,n-50))}>Prethodne poveznice</button><button className="button secondary-button" disabled={next===null} onClick={()=>setOffset(next!)}>Sljedeće poveznice</button></div>}</>:<p className="work-muted">Nema povezanih zapisa.</p>}</div>;
+}

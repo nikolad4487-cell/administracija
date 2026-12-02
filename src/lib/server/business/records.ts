@@ -45,7 +45,7 @@ export async function listRecords(request:Request,project:string,code:string){
   if(archiveView)throw new FpError(400,'Arhiva izvornika vodi se prema njegovim pravilima.');
   const remote=await fullContext(request,project),params=new URLSearchParams({select:item?'*':[...new Set(['id',...ctx.resource.columns.map(k=>aliases[ctx.resource.code]?.[k]||k)])].join(','),limit:'51',offset:String(offset),order:ctx.resource.singleton?'id.asc':'id.asc'});
   if(item)params.set('id','eq.'+item);
-  if(relation&&parent)params.set(relation,'eq.'+parent);if(ctx.resource.code==='variants')params.set('archived','eq.false');
+  if(relation&&parent)params.set(aliases[ctx.resource.code]?.[relation]||relation,'eq.'+parent);if(ctx.resource.code==='variants')params.set('archived','eq.false');
   const searchField=ctx.resource.fields.find(f=>f.kind==='text');if(query&&searchField)params.set(aliases[ctx.resource.code]?.[searchField.key]||searchField.key,'ilike.%'+query.replaceAll('\\','\\\\').replaceAll('%','\\%').replaceAll('_','\\_')+'%');
   const userRpc=ctx.resource.source==='@admin_users',rpc=userRpc&&!item;if(userRpc&&item)params.set('select','id,first_name,last_name,phone,created_at');const path=rpc?'/rest/v1/rpc/admin_users':'/rest/v1/'+(userRpc?'profiles':ctx.resource.source)+'?'+params;
   const headers=new Headers(request.headers);headers.set('Content-Type','application/json');const forwarded=new Request(request.url,{method:rpc?'POST':'GET',headers});

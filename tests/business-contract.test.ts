@@ -34,3 +34,9 @@ test('source operations retain their owning module gate instead of bypassing dis
  assert.equal(sourceModule('/functions/v1/admin-tools',{action:'invite'}),'access');assert.equal(sourceModule('/functions/v1/admin-tools',{action:'portfolio-upload'}),'content');
  assert.equal(sourceModule('/auth/v1/token'),null);assert.equal(sourceModule('/rest/v1/unknown'),null);
 });
+
+test('calendar compares actual instants across offsets and rejects reverse ranges',()=>{
+ const calendar=resourceByCode('events')!;
+ assert.doesNotThrow(()=>parseRecord(calendar,{name:'Offset boundary',starts_at:'2026-12-02T11:00:00+02:00',ends_at:'2026-12-02T10:30:00+01:00'}));
+ assert.throws(()=>parseRecord(calendar,{name:'Reverse boundary',starts_at:'2026-12-02T10:00:00+01:00',ends_at:'2026-12-02T10:30:00+02:00'}));
+});

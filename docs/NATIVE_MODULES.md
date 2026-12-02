@@ -43,3 +43,9 @@ Cloud pristup source hostovima i dalje nije pozitivno potvrđen. Agent nema vlas
 ## Povratak
 
 Prije primjene/objave postojeća objava ostaje nepromijenjena. Nakon nadogradnje isključiti projektnu vezu ili pojedini modul; podaci ostaju u svom vlasničkom sustavu. Stari FormaPoint URL ostaje dostupan, DNS nije mijenjan. Sigurnosne migracije i već izvršene namjerne poslovne promjene ne poništavati destruktivnim DROP-om. Povratak aplikacijskog commita planirati zajedno s aktivnim vezama i migracijskim statusom.
+
+## Nastavak cjeline B — prikazi i povezane evidencije
+
+Dodani su Kanban za ugovorene statuse, mjesečni kalendar za sastanke/rokove i povezane evidencije u detaljima zapisa. Klik na povezanu aktivnost ili narudžbu otvara točan zapis i odgovarajući AdmiNova modul; čitanje ponovno provjerava uključivanje i ovlasti. Prikazi koriste trenutačnu stranicu rezultata (najviše 50), uz jasno označeno ograničenje i stranice/pretragu. Kanban je pregled; promjene statusa i dalje prolaze postojeće obrasce/poslovne postupke. Nema povlačenja kartice koje bi zaobišlo izvorna pravila.
+
+Uređivanje datuma čuva stvarni vremenski trenutak pri povratnom spremanju u vremenskoj zoni uređaja; datum s drugim UTC pomakom uspoređuje se po stvarnom trenutku. Kalendar i vremenske oznake pregleda trenutačno koriste Europe/Zagreb. Potpuna konfigurabilna projektna lokalizacija ostaje otvorena.

@@ -24,7 +24,7 @@ export function recordSchema(resource:Resource){return z.object(Object.fromEntri
 export function parseRecord(resource:Resource,value:unknown){
  const data=recordSchema(resource).parse(value) as Record<string,unknown>;
  const start=data.starts_on??data.starts_at,end=data.ends_on??data.ends_at;
- if(start&&end&&String(end)<String(start))throw Error('Završetak ne smije prethoditi početku.');
+ if(start&&end&&new Date(String(end)).getTime()<new Date(String(start)).getTime())throw new z.ZodError([{code:'custom',path:[data.ends_at?'ends_at':'ends_on'],message:'Završetak ne smije prethoditi početku.'}]);
  if(resource.code==='coupons'&&data.kind==='percent'&&Number(data.value)>100)throw Error('Postotak popusta ne smije biti veći od 100.');
  if(resource.code==='employees'&&data.user_id)z.uuid().parse(data.user_id);
  if(resource.code==='journal_lines'){
