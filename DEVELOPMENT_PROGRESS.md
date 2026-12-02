@@ -14,7 +14,7 @@ Ažurirano: 1.12.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi:
 | 8 | Korisnička podrška i portali | nije započeto |
 | 9 | Automatizacija, izvještaji i napredne funkcionalnosti | nije započeto |
 | 10 | Sigurnost, lokalizacija i testiranje | nije započeto |
-| 11 | Integracija FormaPointa | read-only objavljen; puna administracija implementirana lokalno, čeka SQL 0008 / objavu / source provjeru |
+| 11 | Integracija FormaPointa | puna administracija objavljena; SQL potvrđen od korisnika, čeka pozitivan source pristup |
 | 12 | Završno testiranje i povezivanje domena | nije započeto |
 
 ## Faza 1
@@ -115,3 +115,7 @@ Vercel preview grane feat/formapoint-administration na 2027f85 nije instalirao d
 
 
 Vercel je potvrdio uspješan preview build commita de29806. GitHub CI prošao je DB/domain/Storage/unit/native UI testove, build i typecheck, ali pao na HTTP smoke koraku. Lokalno reproducirano: stari smoke zahtjev za cookie dokumentnu mutaciju nije slao Origin pa ga je novija CSRF zaštita ispravno odbijala s 403 prije provjere prijave. Smoke sada šalje isti Origin za provjeru 401 i odvojeno zahtijeva 403 za strani Origin. Uz to, očito neispravan Bearer koji nije trodijelni JWT odbija se prije mrežnog Auth poziva; oblik nije dokaz autentikacije, Supabase i dalje verificira svaki prihvaćen kandidat. Lokalni build, 34 unit i cijeli HTTP smoke prošli su nakon ispravka. Produkcijska aktivacija pune administracije i source E2E i dalje nisu potvrđeni.
+
+
+## Puna administracija objavljena — 2.12.2026.
+Korisnik je potvrdio izvršenje SQL 0008/bundlea i verifikacije (svi true). PR #1 već je spojen na main, merge commit 889b255 uključuje fce6eb4; Vercel i GitHub CI za tu verziju imaju success. Stvarna glavna aplikacija vraća health 200/ready, login 200 i administratorski build /formapoint-ui/index.html 200 uz SAMEORIGIN. Neprijavljeni projektni FormaPoint status i bridge/session vraćaju 401, strani Origin za bridge mutaciju vraća 403. To potvrđuje objavu i negativne zaštite, ne pozitivan vlasnikov source login ili poslovne operacije. Korisnik treba otvoriti postojeći projektni prikaz i povezati postojeći FormaPoint ADMIN račun; izvorna lozinka nije tražena u chatu. Preostala source provjera ostaje uvjet završetka integracije.
