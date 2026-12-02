@@ -1,5 +1,6 @@
 import {spawnSync} from 'node:child_process';
-for(const args of [['ci','--prefix','integrations/formapoint-ui','--cache','/tmp/adminova-fp-npm'],['run','build','--prefix','integrations/formapoint-ui']]){
+// Vercel may omit devDependencies in production; Vite and TypeScript are build tools.
+for(const args of [['ci','--include=dev','--prefix','integrations/formapoint-ui','--cache','/tmp/adminova-fp-npm'],['run','build','--prefix','integrations/formapoint-ui']]){
  const result=spawnSync('npm',args,{stdio:'inherit',env:process.env});if(result.status!==0)process.exit(result.status||1);
 }
 import {readdir,readFile,writeFile,copyFile} from 'node:fs/promises';

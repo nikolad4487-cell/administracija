@@ -108,3 +108,7 @@ Na novi izričit zahtjev uključene su sve 27 izvorne administratorske rute i ob
 Prošli su build/TypeScript, 34 unit, 52 DB, 16 Storage, 10 domain/role i 69 izvornih UI testova. Izvorni SQL poslovni testovi izvršeni su u odvojenom disposable PostgreSQL-u: 462 tvrdnje prošle su, bez pristupa živoj poslovnoj bazi. Stvarno source povezivanje nije potvrđeno: Cloud source hostovi blokirani su CONNECT 403, spremljeni mrežni nacrt nije aktivan, vlasnikovi source kredencijali nisu dostupni. Faza 11 ostaje otvorena; faza 3 nastavlja se nakon korisnikove potvrde povezivanja. Detalji, granice i rollback: docs/FORMAPOINT_ADMINISTRATION.md.
 
 Chromium provjera s jasno sintetičkim gatewayem prošla je sve 27 izvorne admin rute, novi prazan obrazac usluge i spremanje 12,34 EUR kao 1234 centa, stvarni obrazac kategorije, 5 MiB multipart dijeljenje i mobilni prikaz. Nema source tokena u lokalnoj pohrani ni Authorization markera u zahtjevima prema BFF-u. Ova provjera nije produkcijski source E2E.
+
+
+## Ispravak Vercel builda — 2.12.2026.
+Vercel preview grane feat/formapoint-administration na 2027f85 nije instalirao devDependencies u ugniježđenoj FormaPoint komponenti, pa TypeScript nije pronašao vite/client. Build skripta sada koristi npm ci --include=dev za tu komponentu. Cijeli build Vite + Next.js prošao je lokalno uz NODE_ENV=production i npm_config_omit=dev. Time je provjeren izostavljeni produkcijski način instalacije; novi Vercel rezultat još čeka objavu. Ovaj ispravak ne mijenja bazu ni potrebu za migracijom 0008 prije pune produkcijske administracije.
