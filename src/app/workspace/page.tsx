@@ -15,14 +15,13 @@ async function loadWorkspace({searchParams}:{searchParams:Promise<{project?:stri
  const host=(await headers()).get('host')||'';
  const request=new Request('https://'+host,{headers:{host}});
  const {project:projectId,view}=await searchParams;
- if(view&&(!projectId||!['modules','documents','formapoint','connections',...nativeModuleCodes].includes(view)))notFound();
+ if(view&&(!projectId||!['modules','documents','formapoint','connections','notifications',...nativeModuleCodes].includes(view)))notFound();
  const data=await withTenant(identity.id,async tx=>{
   const projects=await scopedProjects(tx,request);
   const selected=projectId?projects.find(p=>p.id===projectId):projects[0];
   if(projectId&&!selected)notFound();
   const [profile]=await tx`select id,display_name from adminpoint.profiles where id=${identity.id}`;
   const organizations=await tx`select id,name from adminpoint.organizations order by name`;
-  const notifications=selected?await tx`select id,message,read_at from adminpoint.notifications where project_id=${selected.id} order by id desc limit 30`:[];
   const modules=selected?await tx`select m.code,m.name,case when m.code=any(${nativeModuleCodes}) then adminpoint.business_allowed(${selected?.organization_id??null},${selected?.id??null},m.code) else true end as readable from adminpoint.modules m join adminpoint.enabled_modules e on e.module_code=m.code where e.project_id=${selected.id} and e.enabled order by m.name`:[];
   const [documentPermission]=selected?await tx`select adminpoint.allowed(${selected.organization_id},${selected.id},'documents.read') as readable`:[];
   const canReadDocuments=!!documentPermission?.readable&&modules.some(m=>m.code==='documents');
@@ -33,7 +32,7 @@ async function loadWorkspace({searchParams}:{searchParams:Promise<{project?:stri
   if(['formapoint','connections'].includes(view||'')&&!canReadFormapoint)notFound();
   if(view&&nativeModuleCodes.includes(view)){const [gate]=selected?await tx`select adminpoint.business_allowed(${selected.organization_id},${selected.id},${view}) as readable`:[];if(!gate?.readable)notFound();}
   const events=await tx`select id,kind,created_at from adminpoint.auth_events where user_id=${identity.id} order by created_at desc limit 10`;
-  return {projects,selected,projectOpened:!!projectId,initialTab:(view==='formapoint'?(modules.some(m=>m.code==='dashboard')?'dashboard':'connections'):view)||(projectId?'project':'overview'),canReadDocuments,canReadFormapoint,profile,organizations,notifications,modules,events};
+  return {projects,selected,projectOpened:!!projectId,initialTab:(view==='formapoint'?(modules.some(m=>m.code==='dashboard')?'dashboard':'connections'):view)||(projectId?'project':'overview'),canReadDocuments,canReadFormapoint,profile,organizations,modules,events};
  });
  return <Workspace data={JSON.parse(JSON.stringify(data))}/>;
 }

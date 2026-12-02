@@ -1346,6 +1346,36 @@ insert into adminpoint.business_reference_contracts(child_resource,field,parent_
  end if;
 end $ap360_migration$;
 
+-- 0023_native_notification_center.sql
+do $ap360_migration$
+declare previous_checksum text;
+begin
+ select checksum into previous_checksum from adminpoint_meta.schema_migrations where version='0023_native_notification_center.sql';
+ if found then
+  if previous_checksum <> 'ffb789ec4f43d151340e74ead0d938354ba5da8aed2979cbdbcd2731753bc224' then
+   raise exception 'Checksum migracije se razlikuje: 0023_native_notification_center.sql';
+  end if;
+ else
+  execute '-- A business alert can be read only while its underlying record is still accessible.
+drop policy own_alert on adminpoint.business_alerts;
+create policy own_alert on adminpoint.business_alerts for select to adminpoint_user using(
+ recipient_id=adminpoint.actor() and adminpoint.allowed(organization_id,project_id,''project.read'')
+ and exists(select 1 from adminpoint.business_records r where r.project_id=business_alerts.project_id and r.id=record_id and not r.archived)
+);
+grant update(read_at) on adminpoint.business_alerts to adminpoint_user;
+create policy mark_own_alert on adminpoint.business_alerts for update to adminpoint_user using(
+ recipient_id=adminpoint.actor() and adminpoint.allowed(organization_id,project_id,''project.read'')
+ and exists(select 1 from adminpoint.business_records r where r.project_id=business_alerts.project_id and r.id=record_id and not r.archived)
+) with check(recipient_id=adminpoint.actor() and adminpoint.allowed(organization_id,project_id,''project.read''));
+grant update(read_at) on adminpoint.notifications to adminpoint_user;
+create policy mark_own_notification on adminpoint.notifications for update to adminpoint_user using(
+ recipient_id=adminpoint.actor() and adminpoint.allowed(organization_id,project_id,''project.read'')
+) with check(recipient_id=adminpoint.actor() and adminpoint.allowed(organization_id,project_id,''project.read''));
+';
+  insert into adminpoint_meta.schema_migrations(version,checksum) values('0023_native_notification_center.sql','ffb789ec4f43d151340e74ead0d938354ba5da8aed2979cbdbcd2731753bc224');
+ end if;
+end $ap360_migration$;
+
 commit;
 -- Expected: one row per numbered migration.
 select version, applied_at from adminpoint_meta.schema_migrations order by version;
