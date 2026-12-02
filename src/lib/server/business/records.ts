@@ -28,7 +28,7 @@ export async function businessContext(request:Request,projectId:string,resourceC
 }
 export function businessFailure(error:unknown){
  if(error instanceof InputError)return businessJson({error:error.message},error.status);
- if(error instanceof FpError)return businessJson({error:error.message},error.status);
+ if(error instanceof FpError)return businessJson({error:error.message,...(error.reason?{code:error.reason}:{})},error.status);
  if(error instanceof z.ZodError)return businessJson({error:'Provjerite obavezna polja, vrste podataka i dopuštene vrijednosti.'},400);
  if(error&&typeof error==='object'&&'code'in error){if(error.code==='42501')return businessJson({error:'Nemate ovlast za ovaj poslovni postupak.'},403);if(error.code==='23505')return businessJson({error:'Zapis s tom oznakom već postoji.'},409);if(['23514','23503','22023'].includes(String(error.code)))return businessJson({error:'Promjena krši pravilo zapisa ili zaključanog dokumenta.'},409);}
  return businessJson({error:'Promjena nije potvrđena. Osvježite podatke prije ponavljanja.'},503);

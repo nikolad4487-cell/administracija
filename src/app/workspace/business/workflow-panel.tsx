@@ -1,9 +1,11 @@
 'use client';
 import {useState} from 'react';
+import {useSearchParams} from 'next/navigation';
 import {businessActions} from '@/lib/business/actions';
 import {RecordForm} from './resource-panel';
 export default function WorkflowPanel({projectId,module,resourceCode,provider,onDone}:{projectId:string;module:string;resourceCode:string;provider:string;onDone:()=>void}){
- const actions=businessActions.filter(a=>a.module===module&&((provider==='formapoint')||['save_service_packages','transition_order','create_quote','confirm_bank_payment','confirm_aircash_payment','send_message','reply_ticket','complete_work_order','run_automation'].includes(a.code))),[chosen,setChosen]=useState(''),[message,setMessage]=useState(''),[result,setResult]=useState<unknown>(null);
+ const search=useSearchParams();
+ const actions=businessActions.filter(a=>a.module===module&&((provider==='formapoint')||['save_service_packages','transition_order','create_quote','confirm_bank_payment','confirm_aircash_payment','send_message','reply_ticket','complete_work_order','run_automation'].includes(a.code))),[chosen,setChosen]=useState(()=>search.get('operation')||''),[message,setMessage]=useState(''),[result,setResult]=useState<unknown>(null);
  const action=actions.find(a=>a.code===chosen);if(!actions.length)return null;
  return <section><label className="work-toolbar">Poslovni postupak<select aria-label="Poslovni postupak" value={chosen} onChange={e=>{setChosen(e.target.value);setMessage('');}}><option value="">Odaberite postupak…</option>{actions.map(a=><option key={a.code} value={a.code}>{a.title}</option>)}</select></label>{message&&<p role="status" className="work-message">{message}</p>}{result!==null&&<section className="work-panel"><h2>Rezultat postupka</h2><WorkflowResult value={result}/></section>}{action&&<RecordForm key={projectId+action.code} resource={{code:action.resource,module,title:action.title,singular:action.title,fields:action.fields,columns:[]}} endpoint={'/api/v1/projects/'+projectId+'/business'} operation={action.code} confirmation={action.confirmation} onClose={()=>setChosen('')} onSaved={response=>{setResult(response?.result??null);setChosen('');setMessage('Postupak je potvrđen. Podaci su osvježeni.');onDone();}}/>}</section>;
 }

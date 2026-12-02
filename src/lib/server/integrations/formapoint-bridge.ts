@@ -23,7 +23,7 @@ export async function fullContext(request:Request,project:string){
  const ctx=await sourceContext(request,project);
  const allowed=await withTenant(ctx.id,async tx=>{await tx`select adminpoint.cleanup_formapoint_uploads()`;const [p]=await tx`select adminpoint.source_connection_readable(${project}) as allowed`;return p.allowed;});
  if(!allowed)throw new FpError(403,'Puna administracija nije omogućena za ovaj projekt.');
- const saved=await savedConnection(ctx,new URL(request.url).pathname.endsWith('/bridge/uploads')?11*60*1000:60000);if(!saved)throw new FpError(409,'Administrator treba povezati izvor u postavkama projekta.');
+ const saved=await savedConnection(ctx,new URL(request.url).pathname.endsWith('/bridge/uploads')?11*60*1000:60000);if(!saved)throw new FpError(409,'Administrator treba povezati izvor u postavkama projekta.','connection_required');
  const sourceToken=saved.token,registryToken=saved.registryToken;
  await withTenant(ctx.id,tx=>tx`select adminpoint.ensure_formapoint_transport(${project},${ctx.sid},${fpHash(registryToken)},${saved.remoteUser},${saved.expires})`);
  const registry=await fpRegistry(ctx,registryToken);if(!registry)throw new FpError(401,'Sesija povezivanja je istekla ili opozvana.');

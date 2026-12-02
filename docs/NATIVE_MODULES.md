@@ -93,3 +93,9 @@ Naziv se XML-escapea, boje su ograničene na hex vrijednosti. Chromium potvrđuj
 Korisnik je potvrdio SQL i izričito zatražio spajanje/production build. PR #2 spojen je na main commitom f4c6ae4ead9cf58758487cd7534efddbae645a92. GitHub CI i produkcijski Vercel build imaju success. Stvarna domena vraća health ready/connected, login 200, novu poslovnu API zaštitu 401 i preusmjeravanje starog /formapoint-ui/index.html na /workspace.
 
 Prijavljeni sintetički testni račun potvrdio je produkcijski workspace 200, native katalog s najmanje 37 dostupnih modula, vlastiti centar obavijesti i 404 za tuđi FormaPoint projekt. Nisu stvarani korisnički poslovni zapisi niti mijenjan izvorni sustav. To ne potvrđuje vlasnikovu živu FormaPoint prijavu, serverski encryption key niti svaku izvornu poslovnu funkciju; oni se provjeravaju kroz Povezivanja i odobrene testne zapise.
+
+## Navigacija po glavnim područjima
+
+Vodoravni izbornik grupira module u Pregled, Korisnike, Prodaju, Financije, Operativu, Tim i projekte, Sadržaj, Podršku i Postavke. Lijevo su samo moduli te skupine, evidencije aktivnog modula i dopuštene radnje. Izravne poveznice podržavaju odabranu evidenciju, nove obrasce i uvoz; korisnički prikazi odvojeni su na članove/profile, dodavanje člana, uloge i portal/adresar. Pozivanje portalnog korisnika otvara postojeći stvarni postupak s potvrdom; dodavanje glavnog člana koristi postojeći AdmiNova račun i ne glumi dovršeno globalno Auth kreiranje.
+
+Main kategorije, podkartice i radnje filtriraju se prema uključenim modulima i projektnim read/write pravima. Source readonly kontakti nemaju lokalno stvaranje/uvoz. Nepostavljena veza nudi upravitelju izravno povezivanje; ostali korisnici trebaju upraviteljsko odobrenje. Mobilni prikaz koristi punu širinu sadržaja i zaseban podizbornik koji se zatvara i tipkom Escape. Ovaj korak ne zahtijeva novi SQL.

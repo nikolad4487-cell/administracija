@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import configuration from './formapoint-public.json';
 import {fpResources,remoteUser,hasSourceMfa,type FpResource} from './formapoint-policy';
-export class FpError extends Error{constructor(public status:number,message:string){super(message);}}
+export class FpError extends Error{constructor(public status:number,message:string,public reason?:'connection_required'){super(message);}}
 const session=z.object({access_token:z.string().min(1).max(3600),refresh_token:z.string().min(1).max(3600).optional(),expires_in:z.number().int().positive().max(86400)});
 const scalar=z.union([z.string().max(5000),z.number().finite(),z.boolean(),z.null()]);
 // Public publishable configuration copied from the user's FormaPoint repository, never a service-role key.
