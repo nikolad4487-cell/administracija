@@ -70,3 +70,10 @@ Katalog je proširen grupom, ikonom, redoslijedom i isticanjem usluge. Za veze i
 ## Centar obavijesti
 
 AdmiNova centar čita stvarne korisnikove sistemske obavijesti i poslovne podsjetnike iz provjere rokova. Podržava filter nepročitanih, stranice, osvježavanje, označavanje pročitanim/nepročitanim i otvaranje pripadajućeg zapisa. Modul koji više nije dostupan ne može otkriti sadržaj starog podsjetnika. Ovlasti nad read_at stupcem i RLS odbijaju promjenu sadržaja/primatelja i čitanje ili označavanje tuđih obavijesti. Raspoređeni worker, dostava e-poštom/push i odvojene osobne obavijesti izvornog FormaPoint računa ostaju otvoreni. Za centar je potrebna 0023 iz istog SQL bundlea.
+
+
+## CRM uvoz i provjera duplikata
+
+Samostalni kontakti podržavaju CSV do 500 redaka/256 KiB, UTF-8 i standardne navodnike/višeredni tekst. Predložak i hrvatska zaglavlja izvoza su podržani. Unos je strogo ograničen na kontaktna polja; proizvoljni tenant/role stupci nisu prihvatljivi. Uvoz je jedna transakcija s idempotentnim identifikatorom i otiskom sadržaja. Ponovljeni isti zahtjev ne udvostručuje zapise, a promijenjen zahtjev s istim identifikatorom odbija se.
+
+Korisnik bira preskakanje, potpuno odbijanje serije ili izričito dopuštanje mogućih duplikata prema e-mailu, OIB-u ili telefonskim znamenkama unutar projekta. To nije automatsko spajanje niti potpuna međunarodna normalizacija kontakata. Obrazac prije spremanja dodatno prikazuje slične postojeće zapise po e-mailu/OIB-u i omogućuje njihovo otvaranje. FormaPoint Auth korisnici ne stvaraju se CSV uvozom; upravljaju se izvornim postupcima/pozivnicama. Novi CRM korak ne traži dodatnu DB migraciju nakon 0023.

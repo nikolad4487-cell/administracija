@@ -151,3 +151,8 @@ Chromium potvrdio povezani kontekst: stvarna sintetička lokalna narudžba, potv
 
 
 Centar obavijesti (0023): stvarni podsjetnici vidljivi su u native sučelju, filteru nepročitanih i direktnom otvaranju zadatka. Nova same-origin cookie/bearer API ruta i stupčane read_at ovlasti ne dopuštaju mijenjanje sadržaja/primatelja. RLS čuva vlastitog primatelja i skriva upozorenje kada je zadatak/njegov modul nedostupan. Prolaze 23 poslovne provjere, 62 DB, build/TypeScript/HTTP smoke; Chromium dodatno potvrđuje stvarno generiranje podsjetnika, čitanje/filter/deep link i CSRF 403. Ostatak prethodnog browser skupa također prolazi. Source osobne obavijesti nisu pomiješane s identitetom AdmiNova računa.
+
+
+CRM uvoz: dodan strogo tipizirani CSV parser (predložak/hrvatski headeri, BOM, navodnici, višeredni tekst, granice 500/256 KiB), projektna atomarna/idempotentna import API ruta i korisnički izbor skip/reject/allow za moguće duplikate. API odbija uvoz Auth korisnika u povezani source. Obrazac kontakta prikazuje slične zapise prije spremanja. 47 unit i 24 poslovne provjere prolaze, uključujući stvarni rollback serije, replay, promijenjeni fingerprint, izolaciju projekta i source zabranu. Build/TypeScript prolaze; vizualna provjera novog CRM toka u tijeku.
+
+Chromium CRM provjera je završena: upozorenje na sličan kontakt, otvaranje postojećeg zapisa, povratak na popis i stvarni CSV uvoz s rezultatom 1 uvezen / 1 preskočen. Ispravljen je reload popisa nakon direktne poveznice na zapis istog područja. Prolazi i cijeli dosadašnji native/browser/mobilni skup bez iframea. HTTP smoke i TypeScript ostaju prolazni. Nema nove SQL migracije za ovaj CRM korak; aktualni bundle završava s 0023.
