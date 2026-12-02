@@ -1,3 +1,5 @@
+> Aktualno 2.12.2026.: produkcija je https://administracija-seven.vercel.app. Native modularna verzija objavljena je s main nakon korisnikove potvrde SQL-a i izričitog zahtjeva za Production build. PR #2 / merge f4c6ae4 imaju uspješan CI/Vercel build; health i prijavljeni read-only smoke prolaze. Aktualni SQL, serverski ključ i preostala source provjera: [NATIVE_MODULES.md](docs/NATIVE_MODULES.md). Stariji fazni zapisi niže opisuju tadašnje stanje.
+
 # Pokretanje i produkcija
 Razvoj: Node 24, `npm ci`, `.env.local` iz primjera, `npm run db:migrate`, `npm run dev`.
 Produkcija: zasebna baza i sigurno postavljen DATABASE_URL; `APP_ENV=production`; `npm ci`, `npm run db:migrate`, `npm run build`, `npm start`. Produkcijske tajne ne kopirati u checkout. APP_ENV opisuje okruženje; NODE_ENV postavlja Next.js.

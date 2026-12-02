@@ -159,3 +159,9 @@ Chromium CRM provjera je završena: upozorenje na sličan kontakt, otvaranje pos
 
 
 Vizualni identitet (0024): native izvoz SVG/PNG profilnog/punog logotipa, prozirna/bijela pozadina i izbor samostalnog projektnog predloška; FormaPoint zadržava vlastiti grafički znak i stvarni platform_name. Provenance pet vektorskih putanja dokumentiran je zasebno. Strogo read-only dijeljenje javnog naziva s branding modulom ne dopušta ostale settings podatke niti mutacije. Prolaze 49 unit, 62 DB, 24 poslovne provjere, build/TypeScript/smoke; Chromium je provjerio sadržaj stvarnog SVG preuzimanja, PNG dimenzije i alpha 0, mobilni prikaz i cijeli dosadašnji native skup. Ugovor sadrži 78 evidencija; ne tvrdi se da su svi napredni zahtjevi dovršeni. Aktualni ponovljiv SQL bundle završava s 0024; produkcijska/source aktivacija i dalje nije potvrđena.
+
+
+## Izvorni moduli objavljeni — 2.12.2026.
+Korisnik je potvrdio izvršenje dostavljene SQL nadogradnje i izričito zatražio GitHub main i Vercel Production build. PR #2 spojen je commitom f4c6ae4ead9cf58758487cd7534efddbae645a92; Vercel deployment CZK4guY9geknzr4tQ1HPU6XV3d1Y i GitHub CI imaju success. Stvarna domena https://administracija-seven.vercel.app vraća health 200/ready/connected, login 200, native poslovni API 401 bez prijave i 307 /workspace za stari ugrađeni UI URL.
+
+Prijavljeni sintetički račun B potvrdio je workspace 200, vlastiti modulni katalog (najmanje 37 available), vlastiti centar obavijesti 200 te 404 za tuđi FormaPoint projekt. Testna sesija odjavljena je; nema source prijave, stvarnih korisničkih upisa, slanja e-pošte ili naplate. INTEGRATION_ENCRYPTION_KEY i vlasnikova projektna source prijava nisu verificirani tim testnim računom; pozitivna FormaPoint veza i puni napredni opseg ostaju otvoreni. Raniji navodi o neobjavljenoj native grani povijesni su.

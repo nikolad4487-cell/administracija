@@ -1,6 +1,6 @@
 # Izvorni AdmiNova moduli — cjelina A
 
-Radna verzija 2.12.2026. **Nije još objavljena; nije tvrdnja da su sve funkcije faza 5–9 završene.** Korisnik je zatražio da moduli imaju prednost pred ostatkom faza. Zbog toga svi moduli dobivaju izvorno sučelje i stvarne temeljne evidencije odmah, a potpuni opseg njihovih naprednih postupaka ostaje zaseban kriterij završetka.
+Objavljeno na main/Vercel produkciji 2.12.2026. **To nije tvrdnja da su sve funkcije faza 5–9 završene.** Korisnik je zatražio da moduli imaju prednost pred ostatkom faza. Zbog toga svi moduli dobivaju izvorno sučelje i stvarne temeljne evidencije odmah, a potpuni opseg njihovih naprednih postupaka ostaje zaseban kriterij završetka.
 
 ## Arhitektura i opseg
 
@@ -24,7 +24,7 @@ Obnova je serijalizirana po projektu. Izvorni identitet/ADMIN te lokalni račun,
 
 Stari osobni source cookie više nije put svakodnevnog rada. Generički REST/RPC browser proxy i stari osobni read-only endpoint više nisu put pristupa; izvorne AdmiNova API rute odabiru fiksne projekcije, polja i postupke. Izlazni podaci izvornih evidencija projiciraju se na ugovor modula (bez worker claim tokena ili nepoznatih dodatnih polja). Novi BFF dodatno provjerava vlasnički modul svake tablice/RPC/Edge operacije, pa izravni URL ne zaobilazi isključeni modul. Datoteke ostaju iza izvornog upload/download/review/naplata pravila. Maksimalno tijelo privremenog multipart prijenosa 22 MiB, dio 3 MiB, kvota 64 MiB i rok 10 min ostaju iz migracije 0008.
 
-## Aktivacija (nakon završnih provjera ove grane)
+## Aktivacija i postavke
 
 1. U **AdmiNova** SQL Editoru izvršiti `docs/sql/supabase-native-modules.sql`; to su nove migracije 0009 nadalje, ne ponavljanje izvornog FormaPoint SQL-a. Baza FormaPointa se ne mijenja.
 2. Izvršiti `docs/sql/verify-native-modules.sql`; sve true potvrđuje konfiguraciju i zaštite, ne pozitivnu source prijavu.
@@ -86,3 +86,10 @@ Zajednički branding modul izvozi profilnu oznaku 1024 × 1024 i puni logotip 18
 Ugovor brand_identity (0024; 78 evidencija ukupno) daje branding čitatelju samo id/platform_name. Ne daje settings čitanje ili pisanje; zahtjev za select=* i pokušaj promjene naziva tom rutom odbijaju se. Source neuspjeh ne zamjenjuje se lažnim lokalnim nazivom. Native biblioteka nije alat za uređivanje slika ili kopiranje vanjskih logotipa s proizvoljnih URL-ova.
 
 Naziv se XML-escapea, boje su ograničene na hex vrijednosti. Chromium potvrđuje stvarno preuzeti SVG, PNG 1024 × 1024 i prozirni kut (alpha 0), uključujući mobilni prikaz. Source provjera naziva i zabrane širih postavki koristi sintetički transport; živa veza i dalje čeka aktivaciju.
+
+
+## Potvrđena produkcijska objava — 2.12.2026.
+
+Korisnik je potvrdio SQL i izričito zatražio spajanje/production build. PR #2 spojen je na main commitom f4c6ae4ead9cf58758487cd7534efddbae645a92. GitHub CI i produkcijski Vercel build imaju success. Stvarna domena vraća health ready/connected, login 200, novu poslovnu API zaštitu 401 i preusmjeravanje starog /formapoint-ui/index.html na /workspace.
+
+Prijavljeni sintetički testni račun potvrdio je produkcijski workspace 200, native katalog s najmanje 37 dostupnih modula, vlastiti centar obavijesti i 404 za tuđi FormaPoint projekt. Nisu stvarani korisnički poslovni zapisi niti mijenjan izvorni sustav. To ne potvrđuje vlasnikovu živu FormaPoint prijavu, serverski encryption key niti svaku izvornu poslovnu funkciju; oni se provjeravaju kroz Povezivanja i odobrene testne zapise.

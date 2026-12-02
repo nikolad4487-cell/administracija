@@ -1,4 +1,4 @@
-> Aktualizacija 2.12.2026.: nova radna grana koristi izvorne AdmiNova module; stariji opisi iframea i osobnog source cookieja niže povijesni su. Nova grana još nije objavljena. Potpuna sigurnosna revizija nije završena.
+> Aktualizacija 2.12.2026.: nova radna grana koristi izvorne AdmiNova module; stariji opisi iframea i osobnog source cookieja niže povijesni su. Native verzija objavljena je 2.12.2026. nakon izričitog korisnikova zahtjeva; osnovne produkcijske Auth/tenant/API zaštite potvrđene su sintetičkim računom. Potpuna sigurnosna revizija i pozitivni source E2E nisu završeni.
 
 ## Izvorni moduli i projektne veze
 
