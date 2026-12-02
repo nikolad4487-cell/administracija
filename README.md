@@ -2,7 +2,7 @@
 
 Samostalna poslovna aplikacija s organizacijama, projektima, modularnim ovlastima i povezanim vanjskim izvorima. Aktualni prioritet su svi moduli iz ranijih faza 5–9 i FormaPoint funkcije u zajedničkom AdmiNova sučelju.
 
-AdmiNova uvodi 35 izvornih poslovnih modula i 78 tipiziranih evidencija, bez iframea i zasebnog FormaPoint UI builda. Temeljne evidencije i ključni postupci nisu potpuni ERP/CRM: napredni procesi i pozitivna provjera izvornog FormaPointa ostaju otvoreni. Točan opseg i aktivacija: [NATIVE_MODULES.md](docs/NATIVE_MODULES.md). Izvorna modularna verzija objavljena je na main/Vercel produkciji 2.12.2026. SQL je korisnik potvrdio; stvarna FormaPoint projektna prijava i potpuni source poslovni E2E još nisu potvrđeni.
+AdmiNova uvodi 35 izvornih poslovnih modula i 78 tipiziranih evidencija, bez iframea i zasebnog FormaPoint UI builda. Temeljne evidencije i ključni postupci nisu potpuni ERP/CRM: napredni procesi i pozitivna provjera izvornog FormaPointa ostaju otvoreni. Točan opseg i aktivacija: [NATIVE_MODULES.md](docs/NATIVE_MODULES.md). Izvorna modularna verzija objavljena je na main/Vercel produkciji 2.12.2026. SQL je korisnik potvrdio; korisnik je potvrdio uključenu FormaPoint projektnu vezu, dok potpuni neovisni source poslovni E2E ostaje otvoren.
 
 ## Razvoj
 
