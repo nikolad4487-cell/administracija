@@ -1376,6 +1376,25 @@ create policy mark_own_notification on adminpoint.notifications for update to ad
  end if;
 end $ap360_migration$;
 
+-- 0024_brand_identity_contract.sql
+do $ap360_migration$
+declare previous_checksum text;
+begin
+ select checksum into previous_checksum from adminpoint_meta.schema_migrations where version='0024_brand_identity_contract.sql';
+ if found then
+  if previous_checksum <> '9f6d5b8fc97faa39201b434c88e51a72b86a508cf5be06839a546daeac4176db' then
+   raise exception 'Checksum migracije se razlikuje: 0024_brand_identity_contract.sql';
+  end if;
+ else
+  execute '-- A read-only native contract for the connected brand''s public display name.
+-- Source table settings remain owned by their settings module; the BFF permits
+-- branding only the fixed id/platform_name read projection, never a settings write.
+insert into adminpoint.business_resource_contracts(resource,module_code) values(''brand_identity'',''branding'');
+';
+  insert into adminpoint_meta.schema_migrations(version,checksum) values('0024_brand_identity_contract.sql','9f6d5b8fc97faa39201b434c88e51a72b86a508cf5be06839a546daeac4176db');
+ end if;
+end $ap360_migration$;
+
 commit;
 -- Expected: one row per numbered migration.
 select version, applied_at from adminpoint_meta.schema_migrations order by version;

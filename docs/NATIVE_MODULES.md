@@ -77,3 +77,12 @@ AdmiNova centar čita stvarne korisnikove sistemske obavijesti i poslovne podsje
 Samostalni kontakti podržavaju CSV do 500 redaka/256 KiB, UTF-8 i standardne navodnike/višeredni tekst. Predložak i hrvatska zaglavlja izvoza su podržani. Unos je strogo ograničen na kontaktna polja; proizvoljni tenant/role stupci nisu prihvatljivi. Uvoz je jedna transakcija s idempotentnim identifikatorom i otiskom sadržaja. Ponovljeni isti zahtjev ne udvostručuje zapise, a promijenjen zahtjev s istim identifikatorom odbija se.
 
 Korisnik bira preskakanje, potpuno odbijanje serije ili izričito dopuštanje mogućih duplikata prema e-mailu, OIB-u ili telefonskim znamenkama unutar projekta. To nije automatsko spajanje niti potpuna međunarodna normalizacija kontakata. Obrazac prije spremanja dodatno prikazuje slične postojeće zapise po e-mailu/OIB-u i omogućuje njihovo otvaranje. FormaPoint Auth korisnici ne stvaraju se CSV uvozom; upravljaju se izvornim postupcima/pozivnicama. Novi CRM korak ne traži dodatnu DB migraciju nakon 0023.
+
+
+## Vizualni identitet i izvoz
+
+Zajednički branding modul izvozi profilnu oznaku 1024 × 1024 i puni logotip 1800 × 560 kao SVG/PNG, s prozirnom ili bijelom pozadinom. Samostalni projekti koriste vlastite nazive/boje iz biblioteke predložaka i generirane inicijale. Povezani FormaPoint koristi njegov postojeći grafički znak te stvarni platform_name iz izvornika. Kopiran je samo proizvodni vektorski znak, s [navedenim izvorom](FORMAPOINT_BRAND_ASSETS.md); prethodno ugrađeno aplikacijsko sučelje nije vraćeno.
+
+Ugovor brand_identity (0024; 78 evidencija ukupno) daje branding čitatelju samo id/platform_name. Ne daje settings čitanje ili pisanje; zahtjev za select=* i pokušaj promjene naziva tom rutom odbijaju se. Source neuspjeh ne zamjenjuje se lažnim lokalnim nazivom. Native biblioteka nije alat za uređivanje slika ili kopiranje vanjskih logotipa s proizvoljnih URL-ova.
+
+Naziv se XML-escapea, boje su ograničene na hex vrijednosti. Chromium potvrđuje stvarno preuzeti SVG, PNG 1024 × 1024 i prozirni kut (alpha 0), uključujući mobilni prikaz. Source provjera naziva i zabrane širih postavki koristi sintetički transport; živa veza i dalje čeka aktivaciju.

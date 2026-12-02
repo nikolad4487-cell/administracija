@@ -21,3 +21,4 @@
 
 .business-related{padding:12px 0;border-bottom:1px solid var(--line)}.business-related h3{font-size:14px}.business-related ul{padding-left:20px;line-height:1.9}.business-related a{color:var(--accent)}
 .business-notice{display:flex;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}.business-notice>svg{flex-shrink:0;color:var(--accent);margin-top:4px}.business-notice>div{min-width:0;flex:1}.business-notice p{margin:0 0 8px;overflow-wrap:anywhere}.business-notice small{color:var(--muted)}.business-notice .project-actions{margin-top:16px}
+.business-brand-card{border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}.business-brand-card img{width:100%;height:220px;object-fit:contain;background:repeating-conic-gradient(#e9edf4 0% 25%,#fff 0% 50%) 50% / 20px 20px;border-radius:10px}.business-brand-card h3{margin-top:0}.business-brand-card p{color:var(--muted);font-size:13px}

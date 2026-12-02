@@ -47,6 +47,7 @@ export async function listRecords(request:Request,project:string,code:string){
   if(item)params.set('id','eq.'+item);
   if(relation&&parent)params.set(aliases[ctx.resource.code]?.[relation]||relation,'eq.'+parent);if(ctx.resource.code==='variants')params.set('archived','eq.false');
   const searchField=ctx.resource.fields.find(f=>f.kind==='text');if(query&&searchField)params.set(aliases[ctx.resource.code]?.[searchField.key]||searchField.key,'ilike.%'+query.replaceAll('\\','\\\\').replaceAll('%','\\%').replaceAll('_','\\_')+'%');
+  if(ctx.resource.code==='brand_identity'){params.set('select','id,platform_name');params.set('id','eq.true');}
   const userRpc=ctx.resource.source==='@admin_users',rpc=userRpc&&!item;if(userRpc&&item)params.set('select','id,first_name,last_name,phone,created_at');const path=rpc?'/rest/v1/rpc/admin_users':'/rest/v1/'+(userRpc?'profiles':ctx.resource.source)+'?'+params;
   const headers=new Headers(request.headers);headers.set('Content-Type','application/json');const forwarded=new Request(request.url,{method:rpc?'POST':'GET',headers});
   const r=await executeBridge(remote,forwarded,'supabase',path,rpc?'POST':'GET',rpc?new TextEncoder().encode(JSON.stringify({p_search:query,p_limit:51,p_offset:offset})):undefined,ctx.resource.module);if(!r.ok)throw new FpError(r.status===401?401:503,'Podatci izvora nisu dostupni.');

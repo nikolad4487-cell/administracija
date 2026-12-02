@@ -1,0 +1,12 @@
+// FormaPoint symbol paths/colors: nikolad4487-cell/formapoint public/favicon.svg,
+// revision 252917dadc3cd572aa2d1ae794aa0c1950e014d6. Brand asset only; no source UI.
+export type BrandDesign={name:string;square:boolean;transparent:boolean;formapoint:boolean;primary?:string;secondary?:string};
+const escapeXml=(value:string)=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&apos;');
+export const brandColor=(value:unknown,fallback:string)=>typeof value==='string'&&/^#[a-f0-9]{6}$/i.test(value)?value:fallback;
+export function brandSvg(design:BrandDesign){
+ const name=design.name.trim().slice(0,80),width=design.square?1024:1800,height=design.square?1024:560;
+ const background=design.transparent?'':`<rect width="100%" height="100%" rx="${design.square?180:60}" fill="#fff"/>`;
+ const symbol=design.formapoint?`<defs><linearGradient id="blue"><stop stop-color="#0753ff"/><stop offset="1" stop-color="#399aff"/></linearGradient><linearGradient id="violet"><stop stop-color="#6745f6"/><stop offset="1" stop-color="#b49aff"/></linearGradient></defs><g transform="${design.square?'translate(302 260) scale(10.5)':'translate(80 115) scale(6.6)'}"><path d="M4 14 27 1l10 6-23 13v26L4 40V14Z" fill="url(#blue)"/><path d="m14 20 23-13v12L14 32V20Z" fill="url(#violet)"/><path d="m14 32 14-8 9 5-23 13V32Z" fill="#8a63f7"/><path d="m4 14 10 6L37 7 27 1 4 14Z" fill="#2787ff"/><path d="m14 20 9-5v12l-9 5V20Z" fill="#193cf0" opacity=".6"/></g>`:
+ `<defs><linearGradient id="brand"><stop stop-color="${brandColor(design.primary,'#3159ee')}"/><stop offset="1" stop-color="${brandColor(design.secondary,'#9b8cff')}"/></linearGradient></defs><g transform="${design.square?'translate(262 262)':'translate(80 115) scale(.5)'}"><rect width="500" height="500" rx="110" fill="url(#brand)"/><text x="250" y="310" fill="#fff" font-family="Arial,sans-serif" font-size="180" font-weight="700" text-anchor="middle">${escapeXml(name.split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toLocaleUpperCase('hr'))}</text></g>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>${escapeXml(name)}</title>${background}${symbol}${design.square?'':`<text x="380" y="330" fill="#10183f" font-family="Arial,sans-serif" font-weight="700" font-size="${Math.min(150,1920/Math.max(Array.from(name).length,1))}">${escapeXml(name)}</text>`}</svg>`;
+}
