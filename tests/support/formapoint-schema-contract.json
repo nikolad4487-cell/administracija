@@ -436,6 +436,28 @@
       "image_url",
       "created_by",
       "updated_at"
+    ],
+    "quote_items": [
+      "id",
+      "quote_id",
+      "description",
+      "amount_cents"
+    ],
+    "payment_installments": [
+      "id",
+      "order_id",
+      "installment",
+      "amount_cents",
+      "base_amount_cents",
+      "processing_fee_cents"
+    ],
+    "invoices_metadata": [
+      "id",
+      "order_id",
+      "external_reference",
+      "document_kind",
+      "official",
+      "created_at"
     ]
   },
   "functions": {

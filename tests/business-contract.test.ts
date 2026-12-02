@@ -40,3 +40,8 @@ test('calendar compares actual instants across offsets and rejects reverse range
  assert.doesNotThrow(()=>parseRecord(calendar,{name:'Offset boundary',starts_at:'2026-12-02T11:00:00+02:00',ends_at:'2026-12-02T10:30:00+01:00'}));
  assert.throws(()=>parseRecord(calendar,{name:'Reverse boundary',starts_at:'2026-12-02T10:00:00+01:00',ends_at:'2026-12-02T10:30:00+02:00'}));
 });
+
+test('read-only order totals and package flags cannot be supplied as editable fields',()=>{
+ assert.throws(()=>parseRecord(resourceByCode('orders')!,{name:'Forged paid balance',client_id:'58f32a0b-f52a-4b36-8602-6b040632b29a',status:'received',paid_cents:5000}));
+ assert.throws(()=>parseRecord(resourceByCode('services')!,{name:'Forged package flag',slug:'test',category:'Test',packages_enabled:true}));
+});

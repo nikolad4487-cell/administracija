@@ -58,3 +58,10 @@ Dodatnih šest tipiziranih evidencija (ukupno 74): opcije usluga, vrijednosti op
 Samostalni katalog također podržava opcije i njihove vrijednosti. Promjena njegove cijene transakcijski bilježi nepromjenjivu povijest; uređivanje ne briše serverske podatke o paketima. Raspored cijena/dostava kampanja/rođendanske postavke u ovom koraku čitaju povezani izvor, a ne predstavljaju dovršen samostalni scheduler ili mail provider.
 
 Aktualni SQL bundle uključuje i 0021. Ako je prethodni bundle već primijenjen, cijeli se može sigurno ponoviti; verifikacija mora potvrditi i novu migraciju.
+
+
+## Povezani rad s narudžbom
+
+Ponude, rate, potvrđene uplate, poruke, povijest i datoteke imaju ugovorene veze s narudžbom. Nova područja čitanja su stavke ponuda, rate plaćanja i metapodaci financijskih dokumenata (77 evidencija ukupno). Detalji narudžbe prikazuju readonly uplaćeni iznos, troškove i izvorne rokove. Predviđeni podaci naručitelja imaju zasebne oznake; iz njih se poslužiteljski uklanjaju nepoznati ugniježđeni ključevi. Readonly financijska i paketna polja nisu prihvatljiv korisnički unos. Izvorni službeni dokumenti nisu zamijenjeni fiskalizacijom u AdmiNovi.
+
+Katalog je proširen grupom, ikonom, redoslijedom i isticanjem usluge. Za veze iz ovog nastavka služi 0022, uključena u isti ponovljiv SQL bundle. Izvorne poslovne provjere i dalje trebaju živu vezu nakon aktivacije.

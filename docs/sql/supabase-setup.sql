@@ -1326,6 +1326,26 @@ create trigger native_price_history_guard before update on adminpoint.business_r
  end if;
 end $ap360_migration$;
 
+-- 0022_linked_order_context.sql
+do $ap360_migration$
+declare previous_checksum text;
+begin
+ select checksum into previous_checksum from adminpoint_meta.schema_migrations where version='0022_linked_order_context.sql';
+ if found then
+  if previous_checksum <> '0daa5ffe8ad9ed8852dbc940ad5d8b5a33d0d55d7929bcef0659ab1b78b1c2a9' then
+   raise exception 'Checksum migracije se razlikuje: 0022_linked_order_context.sql';
+  end if;
+ else
+  execute '-- Native relationships used to assemble the project order workspace.
+insert into adminpoint.business_resource_contracts(resource,module_code) values
+ (''quote_items'',''invoices''),(''payment_installments'',''payments''),(''invoice_metadata'',''invoices'');
+insert into adminpoint.business_reference_contracts(child_resource,field,parent_resource) values
+ (''services'',''category_id'',''categories''),(''messages'',''order_id'',''orders''),(''quotes'',''order_id'',''orders''),(''payments'',''order_id'',''orders''),(''refunds'',''payment_id'',''payments''),(''order_files'',''order_id'',''orders''),(''quote_items'',''quote_id'',''quotes''),(''payment_installments'',''order_id'',''orders''),(''invoice_metadata'',''order_id'',''orders'');
+';
+  insert into adminpoint_meta.schema_migrations(version,checksum) values('0022_linked_order_context.sql','0daa5ffe8ad9ed8852dbc940ad5d8b5a33d0d55d7929bcef0659ab1b78b1c2a9');
+ end if;
+end $ap360_migration$;
+
 commit;
 -- Expected: one row per numbered migration.
 select version, applied_at from adminpoint_meta.schema_migrations order by version;
