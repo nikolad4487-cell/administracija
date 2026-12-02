@@ -1,3 +1,11 @@
+# Aktualna modularna arhitektura — radna verzija 2.12.2026.
+
+Native radni prostor koristi `src/app/workspace/business`, ugovore/validaciju u `src/lib/business`, a `src/lib/server/business` provodi RLS upite i postupke. API `/api/v1/projects/:id/business` bira fiksni tipizirani lokalni ili source ugovor. FormaPoint ostaje odvojeni izvor svojih zapisa. Lokalni zapisi povezuju se s izvornim provjerenim identitetima, bez kopiranja njegovih poslovnih redaka. Nema iframea ni zasebnog Vite builda.
+
+Projektna AES-GCM veza i obnova žive samo na poslužitelju. Upravitelj jednokratno odobrava vezu; članovi za svakodnevni rad koriste AdmiNova sesiju i zasebne modularne read/write ovlasti. Puni opis i granice: [NATIVE_MODULES.md](docs/NATIVE_MODULES.md). Povijesni fazni opisi slijede.
+
+---
+
 # Arhitektura
 Next.js App Router, React, TypeScript strict; PostgreSQL pristup samo na poslužitelju. Tailwind CSS infrastruktura; Lucide ikone. Verzije su točno zaključane u package-lock.json.
 

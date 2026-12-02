@@ -1,3 +1,19 @@
+> Aktualizacija 2.12.2026.: nova radna grana koristi izvorne AdmiNova module; stariji opisi iframea i osobnog source cookieja niže povijesni su. Nova grana još nije objavljena. Potpuna sigurnosna revizija nije završena.
+
+## Izvorni moduli i projektne veze
+
+Privatna poslovna pohrana ima složene tenant ključeve, tipizirane resurse/poveznice, RLS i modularne read/write ovlasti. Nepromjenjivi identitet, optimističke revizije, append-only audit bez sadržaja te pravila zaključanih dokumenata provode se poslužiteljski i u bazi. Skriveni povezani zapisi također sprječavaju arhiviranje roditelja. Vanjske reference pohranjuju samo provjereni identitet izvora; poslovni zapisi izvornika se ne kopiraju.
+
+Knjiženje, ručna uplata, skladište i proizvodnja koriste transakcije, zaključavanja i provjerene iznose u centima. Replay ključ vezan je uz otisak postupka/podataka, bankovna referenca jedinstvena je unutar projekta. Portalni zahtjevi imaju vlastite owner/status zaštite; postojanje evidencije ne znači dovršen javni portal.
+
+FormaPoint veza je projektna: upravitelj izričito odobrava delegiranje ovlaštenim članovima prema modularnim pravima. Source access/refresh tokeni šifriraju se AES-256-GCM uz obvezan zaseban serverski ključ i project/provider/remote UID kontekst. Browser ne dobiva source JWT. Obnova je serijalizirana, a lokalna sesija/članstvo, host/projekt, modul/ovlasti i source ADMIN provjeravaju se pri svakom pristupu; modularne ovlasti ponovno i nakon upstream odgovora. Izvorni MFA se ne zaobilazi. Promjena ključa bez reencrypta zahtijeva ponovno povezivanje. Prekid veze prekida aplikacijski pristup; ne obećava globalni provider logout svih sesija.
+
+Generički REST/RPC browser proxy i stari osobni read-only put zatvoreni su. Native API bira ugovor/projekciju/tablicu i ne izlaže nepoznata/worker polja. Funkcijski/datotečni BFF dodatno provjerava vlasnički modul, jednokratni transport i njegove kvote/rokove. Izvorno uklanjanje može biti trajno te zahtijeva zasebnu potvrdu. Globalni CSP zabranjuje framing; stara /formapoint-ui ruta preusmjerava na radni prostor.
+
+Potvrđeno lokalnim PostgreSQL/API testovima, stvarnim sintetičkim AdmiNova Auth računom i native Chromium tokom. Source transport u testovima je sintetički. Živa FormaPoint prijava/obnova i sve poslovne operacije ostaju neprovjerene. Serverska konfiguracija, SQL i pozitivni testovi preduvjeti su nove objave; detalji u [NATIVE_MODULES.md](docs/NATIVE_MODULES.md).
+
+---
+
 # Sigurnost
 Implementirano: Zod validacija konfiguracije; server-only konekcija; parametrizirani upiti; API bez poslovnih podataka i tajnih dijagnostičkih poruka; no-store za spremnost; sigurnosna zaglavlja; privatna metadata shema. Migracije izvršavaju isključivo verzionirani pouzdani SQL iz repozitorija.
 

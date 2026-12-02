@@ -1,3 +1,11 @@
+## 2.12.2026. — dodatni katalog i kampanje, priprema
+
+Opcije/vrijednosti usluga, stvarna nepromjenjiva povijest lokalnih cijena, prikaz izvornog rasporeda cijena/dostave newslettera/rođendanskih postavki te native obrasci za otkazivanje rasporeda, nove pretplatnike u promociji i javni banner kupona. Migracija 0021 i ponovljiv SQL bundle. Izvorne poslovne provjere transporta koriste sintetički izvor; produkcija ostaje nepromijenjena.
+
+## 2.12.2026. — izvorni AdmiNova moduli, priprema cjeline A
+
+Uklonjen ugrađeni FormaPoint UI i zaseban build; dodano zajedničko izvorno sučelje 35 modula/68 evidencija, strogi ugovori, projektni izvori, modularne read/write ovlasti, transakcijski osnovni postupci i AES-GCM projektna veza s obnovom. Migracije 0009–0020 te atomski SQL/verifikacija pripremljeni su za postojeću AdmiNova bazu. Napredne funkcionalnosti i pozitivan source E2E ostaju otvoreni; [stvarni opseg](docs/NATIVE_MODULES.md). Ovaj nastavak još nije na produkciji.
+
 # Promjene
 ## 0.1.0 — 29.11.2026.
 Početna implementacija faze 1: Next.js aplikacija, hrvatski infrastrukturni pregled, health API, PostgreSQL migrator s checksumom, sigurnosna zaglavlja, automatski testovi i CI, razvojna dokumentacija. Nema poslovnih modula ni vanjskih integracija.

@@ -8,11 +8,11 @@ Ažurirano: 1.12.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi:
 | 2 | Centralizirana arhitektura i baza podataka | implementirano i testirano — infrastrukturni opseg |
 | 3 | Autentifikacija i korisničko sučelje | u izradi — sesije, profil i radni prostor objavljeni i testirani |
 | 4 | Superadministracija i modularni sustav | u izradi na korisnikov zahtjev — registar modula i osnovni Dokumenti objavljeni i testirani |
-| 5 | CRM i poslovna administracija | nije započeto |
-| 6 | ERP, financije i poslovanje | nije započeto |
-| 7 | Zaposlenici, organizacija i projekti | nije započeto |
-| 8 | Korisnička podrška i portali | nije započeto |
-| 9 | Automatizacija, izvještaji i napredne funkcionalnosti | nije započeto |
+| 5 | CRM i poslovna administracija | u izradi — izvorne evidencije i postupci cjeline A, puni opseg ostaje otvoren |
+| 6 | ERP, financije i poslovanje | u izradi — izvorne evidencije i postupci cjeline A, puni opseg ostaje otvoren |
+| 7 | Zaposlenici, organizacija i projekti | u izradi — izvorne evidencije i postupci cjeline A, puni opseg ostaje otvoren |
+| 8 | Korisnička podrška i portali | u izradi — izvorne evidencije i postupci cjeline A, puni opseg ostaje otvoren |
+| 9 | Automatizacija, izvještaji i napredne funkcionalnosti | u izradi — izvorne evidencije i postupci cjeline A, puni opseg ostaje otvoren |
 | 10 | Sigurnost, lokalizacija i testiranje | nije započeto |
 | 11 | Integracija FormaPointa | puna administracija objavljena; SQL potvrđen od korisnika, čeka pozitivan source pristup |
 | 12 | Završno testiranje i povezivanje domena | nije započeto |
@@ -119,3 +119,43 @@ Vercel je potvrdio uspješan preview build commita de29806. GitHub CI prošao je
 
 ## Puna administracija objavljena — 2.12.2026.
 Korisnik je potvrdio izvršenje SQL 0008/bundlea i verifikacije (svi true). PR #1 već je spojen na main, merge commit 889b255 uključuje fce6eb4; Vercel i GitHub CI za tu verziju imaju success. Stvarna glavna aplikacija vraća health 200/ready, login 200 i administratorski build /formapoint-ui/index.html 200 uz SAMEORIGIN. Neprijavljeni projektni FormaPoint status i bridge/session vraćaju 401, strani Origin za bridge mutaciju vraća 403. To potvrđuje objavu i negativne zaštite, ne pozitivan vlasnikov source login ili poslovne operacije. Korisnik treba otvoriti postojeći projektni prikaz i povezati postojeći FormaPoint ADMIN račun; izvorna lozinka nije tražena u chatu. Preostala source provjera ostaje uvjet završetka integracije.
+
+
+## Novi prioritet i izvorni moduli — 2.12.2026. (radna grana)
+Korisnik je pojasnio da nije tražio ugrađivanje FormaPoint prikaza, nego izvorne AdmiNova module za svaku organizaciju/projekt, uz sve module iz faza 5–9 odmah prije nastavka ostalih faza. ROADMAP.md sada odražava cjeline A–D. Ranija iframe objava ostaje povijesni zapis i ne zadovoljava taj novi kriterij.
+
+U radnoj verziji uklonjen je iframe, vendorizirani FormaPoint UI i zaseban Vite build. Dodani su tipizirani zajednički native obrasci, navigacija, pohrana/RLS/revizije i projektno razdvojeni izvori, temeljne evidencije svih 35 poslovnih modula, stvarni pregled/analitika/audit i upravljanje ulogama. Kritični procesi za knjiženje, skladište, proizvodnju, potvrđivanje ručne uplate i idempotenciju, pakete, rokove/obavijesti i privatnost portala provjereni su stvarnim PostgreSQL-om. To nije tvrdnja da su sve napredne funkcionalnosti REQUIREMENTS završene. Otvoreni opseg naveden je u docs/NATIVE_MODULES.md.
+
+Projektna FormaPoint veza pohranjuje samo AES-GCM ciphertext tokena, vezan uz projekt/remote UID, i obnavlja se serijalizirano. Jednokratno ju postavlja upravitelj; ovlašteni članovi potom koriste samo AdmiNova prijavu i odvojene modularne ovlasti. Izvorni identitet/ADMIN, host/projekt i lokalne revokacije ostaju provjereni. Izvorne mutacije zadržavaju poslovnu logiku izvornika. Stari browser REST/RPC proxy je zatvoren; datotečni gateway ima dodatnu provjeru vlasničkog modula. Native API bira stroge projekcije i ne izlaže nepoznata/worker polja.
+
+Usporedba ugovora koristi stvarnu shemu iz izoliranog izvornog SQL harness-a; izvornih 462 tvrdnje ponovno su prošle. Izvorni repozitorij nije izmijenjen. Native browser test potvrdio je stvarni CRM unos/izmjenu, konflikt revizije, drugu organizaciju, CSRF, sve osnovne dostupne ekrane i mobilnu navigaciju bez iframea. Source Auth i obnova u novim testovima koriste izričito sintetički transport uz pravu lokalnu bazu; nisu stvarna poslovna provjera izvornika.
+
+Prije nove objave treba primijeniti novi atomski docs/sql/supabase-native-modules.sql (migracije 0009–0024), provjeru verify-native-modules.sql i novu serversku tajnu INTEGRATION_ENCRYPTION_KEY. Postojeći cloud nema Vercel API vjerodajnicu; izravna DB veza iz clouda nije dostupna (EAI_AGAIN). To ne dokazuje blokadu Vercela. Main produkcija još nije promijenjena ovim nastavkom i nema tvrdnje da je novi source pristup provjeren.
+
+Završna lokalna provjera cjeline A: 41 unit, 62 PostgreSQL integracijske, 20 domenskih/poslovnih i 16 Storage provjera prošle su; Next.js build, TypeScript i HTTP smoke također. Chromium je provjerio svih 35 native ekrana, pravi CRM create/update, revision 409, tenant 404, CSRF 403, arhiviranje/povrat i mobilnu navigaciju bez iframea. Source-linked skladište i proizvodnja dodatno su provjereni uz sintetički source transport i stvarnu bazu. Migracija 0020 prema izričitom zahtjevu uključuje sve dostupne module isključivo na postojećem FormaPoint projektu; ne mijenja izvore drugih organizacija. Ovo ostaje priprema, ne produkcijska objava niti završetak cijelog opsega modula.
+
+Nastavak cjeline B: izvorni Kanban/statusni pregled, mjesečni kalendar i povezane evidencije s direktnim otvaranjem zapisa. Prikazi koriste stvarnu trenutačnu stranicu i korisničke modularne ovlasti. Ispravljen source alias filtra client_id → user_id za povezane narudžbe, provjeren transportnim testom. Ispravljeno uređivanje lokalnog vremena bez pomicanja UTC trenutka i usporedba vremenskih raspona s različitim pomacima. To ne zatvara preostale napredne postupke svih modula.
+
+Provjera nastavka B: 42 unit i 20 domenskih/poslovnih rezultata prolaze, uz build/TypeScript/HTTP smoke. Stvarni Chromium tok dodatno potvrđuje CRM uređivanje kroz obrazac, povezanu aktivnost i otvaranje točnog zapisa, Kanban/kalendar sa stvarnim zadatkom te nepromijenjen UTC trenutak sastanka nakon uređivanja u Europe/Zagreb. Završno ponovno prolaze svih 35 osnovnih ekrana i mobilna navigacija. GitHub CI i Vercel preview prve native cjeline imaju success; produkcija i puni izvorni poslovni E2E i dalje čekaju preduvjete.
+
+Dodatna zaštita proizvodnje odbija umnoške/zbrojeve komponenti izvan sigurnog cjelobrojnog raspona prije promjene skladišta; provjerena je potpuna odsutnost djelomičnog upisa. Domenski skup sada ima 21 prolazni rezultat. Obrazac pri nepromijenjenom vremenu čuva i postojeće sekunde/milisekunde, premda uređivanje koristi minutnu preciznost.
+
+Nastavak FormaPoint kataloga/promocija: dodano šest tipiziranih evidencija (74 ukupno), source raspored/povijest cijena, opcije i njihove vrijednosti, dostava newslettera i rođendanske postavke. Native obrasci za cancel_service_price, set_promotion_new_subscribers i set_discount_banner imaju stvarne izvorne potpise i modularne zabrane. Izvorni katalog zadržava svoju bazu; samostalne promjene cijene stvaraju lokalnu nepromjenjivu povijest (0021). Uređivanje lokalnih zapisa sada čuva serverska polja paketa umjesto da ih izgubi. Prolaze 42 unit, 62 DB i 22 domenske provjere, build i TypeScript. Source mutacije testirane su sintetičkim transportom, bez živog slanja ili izmjene javne stranice.
+
+Chromium nastavka kataloga je prošao: izmjena cijene kroz obrazac, automatski vidljiva povijest 10,00 → 23,45 EUR, unos povezane opcije, svi native ekrani, prethodni CRM/rokovi/vremenska zona i mobilni prikaz. HTTP smoke ostaje prolazan. Cjelina još čeka SQL/ključ i pozitivan izvorni test prije produkcije.
+
+
+Povezani kontekst narudžbe (0022): readonly financijski/rokovni podaci, sigurno projicirani podaci naručitelja, narudžbine poruke/datoteke/ponude/uplate i dodatni prikazi stavki ponuda/rata/metapodataka dokumenata. Katalog dobiva grupu, ikonu, isticanje i redoslijed. Ugovor sadrži 77 evidencija; 43 unit, 62 DB i 22 poslovne provjere prolaze. Izvorni nested podaci naručitelja testom ne mogu provući nepoznati worker ključ; readonly polja nisu dopuštena u unosu.
+
+Chromium potvrdio povezani kontekst: stvarna sintetička lokalna narudžba, potvrđena ručna uplata, readonly uplaćeni iznos i otvaranje upravo te uplate iz narudžbe. Prolaze i svi prethodni native ekrani/CRM/kalendar/katalog/mobilne provjere. Native iznos nije dokaz stvarne bankovne transakcije; živom izvoru nije pristupano.
+
+
+Centar obavijesti (0023): stvarni podsjetnici vidljivi su u native sučelju, filteru nepročitanih i direktnom otvaranju zadatka. Nova same-origin cookie/bearer API ruta i stupčane read_at ovlasti ne dopuštaju mijenjanje sadržaja/primatelja. RLS čuva vlastitog primatelja i skriva upozorenje kada je zadatak/njegov modul nedostupan. Prolaze 23 poslovne provjere, 62 DB, build/TypeScript/HTTP smoke; Chromium dodatno potvrđuje stvarno generiranje podsjetnika, čitanje/filter/deep link i CSRF 403. Ostatak prethodnog browser skupa također prolazi. Source osobne obavijesti nisu pomiješane s identitetom AdmiNova računa.
+
+
+CRM uvoz: dodan strogo tipizirani CSV parser (predložak/hrvatski headeri, BOM, navodnici, višeredni tekst, granice 500/256 KiB), projektna atomarna/idempotentna import API ruta i korisnički izbor skip/reject/allow za moguće duplikate. API odbija uvoz Auth korisnika u povezani source. Obrazac kontakta prikazuje slične zapise prije spremanja. 47 unit i 24 poslovne provjere prolaze, uključujući stvarni rollback serije, replay, promijenjeni fingerprint, izolaciju projekta i source zabranu. Build/TypeScript prolaze; vizualna provjera novog CRM toka u tijeku.
+
+Chromium CRM provjera je završena: upozorenje na sličan kontakt, otvaranje postojećeg zapisa, povratak na popis i stvarni CSV uvoz s rezultatom 1 uvezen / 1 preskočen. Ispravljen je reload popisa nakon direktne poveznice na zapis istog područja. Prolazi i cijeli dosadašnji native/browser/mobilni skup bez iframea. HTTP smoke i TypeScript ostaju prolazni. Nema nove SQL migracije za ovaj CRM korak; aktualni bundle završava s 0023.
+
+
+Vizualni identitet (0024): native izvoz SVG/PNG profilnog/punog logotipa, prozirna/bijela pozadina i izbor samostalnog projektnog predloška; FormaPoint zadržava vlastiti grafički znak i stvarni platform_name. Provenance pet vektorskih putanja dokumentiran je zasebno. Strogo read-only dijeljenje javnog naziva s branding modulom ne dopušta ostale settings podatke niti mutacije. Prolaze 49 unit, 62 DB, 24 poslovne provjere, build/TypeScript/smoke; Chromium je provjerio sadržaj stvarnog SVG preuzimanja, PNG dimenzije i alpha 0, mobilni prikaz i cijeli dosadašnji native skup. Ugovor sadrži 78 evidencija; ne tvrdi se da su svi napredni zahtjevi dovršeni. Aktualni ponovljiv SQL bundle završava s 0024; produkcijska/source aktivacija i dalje nije potvrđena.

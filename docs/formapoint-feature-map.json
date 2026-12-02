@@ -7,137 +7,137 @@
     {
       "route": "/admin",
       "module": "dashboard",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/narudzbe",
       "module": "orders",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/narudzbe/:id",
       "module": "orders",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/usluge",
       "module": "catalog",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/usluge/nova",
       "module": "catalog",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/usluge/:id",
       "module": "catalog",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/stranice",
       "module": "content",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/portfolio",
       "module": "content",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/newsletter",
       "module": "newsletter",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/vizualni-identitet",
       "module": "branding",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/upiti",
       "module": "support",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/kategorije",
       "module": "catalog",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/ponude",
       "module": "invoices",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/placanja",
       "module": "payments",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/korisnici",
       "module": "access",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/korisnici/:id",
       "module": "access",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/kuponi",
       "module": "promotions",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/audit-log",
       "module": "audit",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/izvjestaji",
       "module": "analytics",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/seo",
       "module": "seo",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/postavke",
       "module": "settings",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/dizajn-sustav",
       "module": "branding",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/poruke",
       "module": "communications",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/poruke/:id",
       "module": "communications",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/datoteke",
-      "module": "documents",
-      "adapterStatus": "implemented_pending_production_verification"
+      "module": "orders",
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/podrska",
       "module": "support",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     },
     {
       "route": "/admin/obavijesti",
       "module": "notifications",
-      "adapterStatus": "implemented_pending_production_verification"
+      "adapterStatus": "native_core_pending_complete_feature_and_source_verification"
     }
   ],
   "edgeFunctions": [
@@ -176,5 +176,7 @@
     "unsubscribe_newsletter"
   ],
   "integrationImplementation": "native_admin_ui_with_session_gateway",
-  "productionAdministrationVerified": false
+  "productionAdministrationVerified": false,
+  "integrationMode": "native_project_modules",
+  "coverageNote": "Native core contracts and selected workflows implemented; complete original feature parity and live source verification remain open. Historical iframe implementation removed."
 }

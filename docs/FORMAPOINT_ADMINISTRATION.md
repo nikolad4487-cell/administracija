@@ -1,3 +1,5 @@
+> Povijesni opis prethodne iframe integracije. Korisnik ju je zamijenio zahtjevom za izvornim AdmiNova modulima. Aktualna arhitektura, aktivacija i granice: [NATIVE_MODULES.md](NATIVE_MODULES.md).
+
 # Potpuna FormaPoint administracija u AdmiNovi
 
 Pripremljeno 1.12.2026. na izričit korisnikov zahtjev prije nastavka faze 3. Kod je objavljen na glavnoj Vercel aplikaciji 2.12.2026. nakon korisnikove potvrde SQL-a. Vercel i CI prošli su; health i negativne API zaštite potvrđeni su uživo. **Pozitivan vlasnikov pristup izvorniku i poslovne operacije još nisu potvrđeni**.
