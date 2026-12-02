@@ -1,3 +1,11 @@
+# Native model — radna verzija 2.12.2026.
+
+Migracije 0009–0020 dodaju tipiziranu zajedničku pohranu `business_records` s resource/module ugovorima, složenim tenant FK-ovima, RLS-om, revizijama i auditom; `business_operations` za transakcijske postupke/replay; `business_alerts`; šifrirane `project_connections`; metapodatke projektnih izvora i vanjske referentne identitete. JSONB podaci nisu slobodni korisnički editor: API prihvaća isključivo ugovorena polja, a DB provodi identitet, tenant i kritične invarijante.
+
+Novac se prenosi kao sigurni cijeli centi; u bazi se zbraja numeric/bigint. Privatna shema nije izložena Data API-ju. Vanjska veza ne kopira poslovne zapise FormaPointa; pohranjuje ciphertext sesije i provjerene reference. Aktivacija, preduvjeti i ograničenja: [NATIVE_MODULES.md](docs/NATIVE_MODULES.md). Povijesni fazni opisi slijede.
+
+---
+
 # Baza podataka
 Faza 1 ima samo privatnu shemu `adminpoint_meta`: `schema_migrations` (verzija, SHA-256, vrijeme) i `installation` (identitet aplikacije). RLS je uključen, pristup public ulozi opozvan. Nema poslovnih podataka.
 

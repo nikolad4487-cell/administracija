@@ -1,0 +1,448 @@
+{
+  "repository": "nikolad4487-cell/formapoint",
+  "revision": "252917dadc3cd572aa2d1ae794aa0c1950e014d6",
+  "provenance": "Schema exported from disposable PostgreSQL after the original migration and 462-assertion business test harness; contains no business rows.",
+  "tables": {
+    "services": [
+      "id",
+      "category_id",
+      "name",
+      "slug",
+      "category",
+      "description",
+      "icon",
+      "price_cents",
+      "unit_label",
+      "delivery_days",
+      "revisions",
+      "split_enabled",
+      "split_min_cents",
+      "active",
+      "popular",
+      "included",
+      "excluded",
+      "sort_order",
+      "created_at",
+      "packages_enabled"
+    ],
+    "service_categories": [
+      "id",
+      "name",
+      "slug",
+      "created_at"
+    ],
+    "service_variants": [
+      "id",
+      "service_id",
+      "name",
+      "price_cents",
+      "description",
+      "period",
+      "active",
+      "archived",
+      "sort_order"
+    ],
+    "orders": [
+      "id",
+      "number",
+      "user_id",
+      "title",
+      "description",
+      "status",
+      "total_cents",
+      "paid_cents",
+      "payment_model",
+      "due_at",
+      "download_override",
+      "created_at",
+      "cancellation_deadline_at",
+      "final_payment_window_days",
+      "final_payment_due_at",
+      "payment_method",
+      "checkout_details",
+      "bank_instructions",
+      "checkout_request_id",
+      "aircash_instructions",
+      "base_total_cents",
+      "processing_fee_cents",
+      "processing_policy",
+      "work_published_at",
+      "final_payment_workday_adjustment"
+    ],
+    "order_items": [
+      "id",
+      "order_id",
+      "service_id",
+      "name",
+      "quantity",
+      "unit_cents",
+      "variant_id",
+      "variant_name",
+      "variant_description",
+      "variant_period"
+    ],
+    "order_status_history": [
+      "id",
+      "order_id",
+      "status",
+      "actor_id",
+      "created_at"
+    ],
+    "order_messages": [
+      "id",
+      "order_id",
+      "sender_id",
+      "body",
+      "internal",
+      "created_at"
+    ],
+    "support_tickets": [
+      "id",
+      "user_id",
+      "subject",
+      "category",
+      "body",
+      "status",
+      "created_at"
+    ],
+    "contact_requests": [
+      "id",
+      "name",
+      "email",
+      "body",
+      "created_at"
+    ],
+    "promo_codes": [
+      "id",
+      "code",
+      "kind",
+      "value",
+      "max_uses",
+      "expires_at",
+      "service_id",
+      "active",
+      "created_at",
+      "name",
+      "banner",
+      "customer_id",
+      "first_order_only",
+      "starts_at",
+      "payment_restriction"
+    ],
+    "promotion_campaigns": [
+      "id",
+      "name",
+      "occasion",
+      "kind",
+      "value",
+      "subject",
+      "message",
+      "image_url",
+      "starts_at",
+      "expires_at",
+      "request_hash",
+      "created_by",
+      "created_at",
+      "include_new_subscribers"
+    ],
+    "promotion_deliveries": [
+      "id",
+      "campaign_id",
+      "user_id",
+      "promo_id",
+      "code",
+      "recipient_name",
+      "email",
+      "status",
+      "attempts",
+      "claim_token",
+      "locked_at",
+      "first_attempt_at",
+      "next_attempt_at",
+      "sent_at",
+      "provider_id",
+      "last_error",
+      "created_at",
+      "birthday_age"
+    ],
+    "payment_processing_settings": [
+      "id",
+      "enabled",
+      "percent_bps",
+      "fixed_cents",
+      "updated_at"
+    ],
+    "payment_methods": [
+      "id",
+      "code",
+      "name",
+      "provider",
+      "enabled",
+      "verified",
+      "icon_url",
+      "created_at"
+    ],
+    "payments": [
+      "id",
+      "order_id",
+      "installment",
+      "amount_cents",
+      "refunded_cents",
+      "fee_cents",
+      "currency",
+      "provider",
+      "status",
+      "provider_session_id",
+      "provider_payment_id",
+      "attempt",
+      "created_at",
+      "base_amount_cents",
+      "processing_fee_cents"
+    ],
+    "refunds": [
+      "id",
+      "payment_id",
+      "amount_cents",
+      "status",
+      "created_at"
+    ],
+    "quotes": [
+      "id",
+      "order_id",
+      "version",
+      "total_cents",
+      "description",
+      "currency",
+      "expires_at",
+      "due_at",
+      "split_enabled",
+      "accepted_at",
+      "rejected_at",
+      "created_at"
+    ],
+    "content_pages": [
+      "id",
+      "slug",
+      "title",
+      "content",
+      "published",
+      "is_legal",
+      "approved_at",
+      "approved_by",
+      "created_at",
+      "updated_at"
+    ],
+    "portfolio_items": [
+      "id",
+      "title",
+      "description",
+      "pdf_url",
+      "file_path",
+      "scan_status",
+      "publication_rights",
+      "published",
+      "created_at",
+      "updated_at"
+    ],
+    "newsletter_templates": [
+      "id",
+      "name",
+      "subject",
+      "html",
+      "image_url",
+      "valid_from",
+      "valid_until",
+      "created_at"
+    ],
+    "newsletter_subscribers": [
+      "id",
+      "user_id",
+      "email",
+      "status",
+      "confirmed_at",
+      "created_at",
+      "updated_at"
+    ],
+    "newsletter_campaigns": [
+      "id",
+      "template_id",
+      "subject",
+      "html",
+      "status",
+      "created_at"
+    ],
+    "seo_pages": [
+      "id",
+      "path",
+      "title",
+      "description",
+      "indexable",
+      "canonical_path",
+      "og_image_url",
+      "schema_enabled",
+      "faq_enabled",
+      "created_at",
+      "updated_at"
+    ],
+    "seo_redirects": [
+      "id",
+      "source_path",
+      "target_path",
+      "status",
+      "enabled",
+      "created_at",
+      "updated_at"
+    ],
+    "seo_articles": [
+      "id",
+      "slug",
+      "title",
+      "summary",
+      "body",
+      "author_name",
+      "cover_url",
+      "cover_alt",
+      "published",
+      "published_at",
+      "created_at",
+      "updated_at"
+    ],
+    "seo_reviews": [
+      "id",
+      "display_name",
+      "body",
+      "source_url",
+      "consent",
+      "verified",
+      "published",
+      "created_at",
+      "updated_at"
+    ],
+    "site_settings": [
+      "id",
+      "stripe_enabled",
+      "bank_enabled",
+      "maintenance",
+      "created_at",
+      "platform_name",
+      "contact_phone",
+      "public_contact_email",
+      "facebook_url",
+      "instagram_url",
+      "linkedin_url",
+      "payment_icons",
+      "cancellation_days",
+      "final_payment_days",
+      "policies_approved",
+      "whatsapp_community_url",
+      "aircash_enabled",
+      "final_payment_workday_adjustment"
+    ],
+    "business_settings": [
+      "id",
+      "legal_name",
+      "address",
+      "contact_email",
+      "tax_status",
+      "created_at",
+      "notification_email",
+      "payment_recipient",
+      "iban",
+      "bank_name",
+      "payment_phone",
+      "aircash_recipient",
+      "aircash_phone",
+      "aircash_instructions",
+      "aircash_iban",
+      "aircash_model",
+      "aircash_reference",
+      "aircash_bank_recipient",
+      "aircash_barcode_path"
+    ],
+    "order_files": [
+      "id",
+      "order_id",
+      "uploader_id",
+      "name",
+      "path",
+      "kind",
+      "size",
+      "scan_status",
+      "version",
+      "created_at"
+    ],
+    "support_messages": [
+      "id",
+      "ticket_id",
+      "sender_id",
+      "body",
+      "created_at"
+    ]
+  },
+  "functions": {
+    "transition_order": [
+      "p_order",
+      "p_status"
+    ],
+    "create_quote": [
+      "p_order",
+      "p_description",
+      "p_total",
+      "p_expires",
+      "p_due",
+      "p_split"
+    ],
+    "confirm_bank_payment": [
+      "p_order",
+      "p_amount",
+      "p_reference"
+    ],
+    "confirm_aircash_payment": [
+      "p_order",
+      "p_amount",
+      "p_reference"
+    ],
+    "send_message": [
+      "p_order",
+      "p_body",
+      "p_internal"
+    ],
+    "reply_ticket": [
+      "p_ticket",
+      "p_body",
+      "p_close"
+    ],
+    "schedule_service_price": [
+      "p_service",
+      "p_price",
+      "p_starts",
+      "p_note"
+    ],
+    "save_service_packages": [
+      "p_service",
+      "p_enabled",
+      "p_packages"
+    ],
+    "configure_bank_method": [
+      "p_enabled"
+    ],
+    "configure_aircash_method": [
+      "p_enabled"
+    ],
+    "save_payment_processing": [
+      "p_enabled",
+      "p_percent",
+      "p_fixed"
+    ],
+    "mark_file_scanned": [
+      "p_file",
+      "p_status",
+      "p_reason"
+    ],
+    "review_portfolio_file": [
+      "p_id",
+      "p_result",
+      "p_reason"
+    ]
+  }
+}

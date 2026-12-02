@@ -2,7 +2,7 @@ import {z} from 'zod';
 import configuration from './formapoint-public.json';
 import {fpResources,remoteUser,hasSourceMfa,type FpResource} from './formapoint-policy';
 export class FpError extends Error{constructor(public status:number,message:string){super(message);}}
-const session=z.object({access_token:z.string().min(1).max(3600),expires_in:z.number().int().positive().max(86400)});
+const session=z.object({access_token:z.string().min(1).max(3600),refresh_token:z.string().min(1).max(3600).optional(),expires_in:z.number().int().positive().max(86400)});
 const scalar=z.union([z.string().max(5000),z.number().finite(),z.boolean(),z.null()]);
 // Public publishable configuration copied from the user's FormaPoint repository, never a service-role key.
 export class FormapointClient{
@@ -30,7 +30,12 @@ export class FormapointClient{
  }
  async connect(email:string,password:string){
   const data=session.parse(await this.request('/auth/v1/token?grant_type=password',undefined,{email,password}));
-  try{const userId=await this.administrator(data.access_token);return {token:data.access_token,userId,seconds:Math.min(data.expires_in,3600)};}catch(error){try{await this.disconnect(data.access_token);}catch{}throw error;}
+  try{const userId=await this.administrator(data.access_token);return {token:data.access_token,refreshToken:data.refresh_token,userId,seconds:Math.min(data.expires_in,3600)};}catch(error){try{await this.disconnect(data.access_token);}catch{}throw error;}
+ }
+ async renew(refreshToken:string){
+  const data=session.parse(await this.request('/auth/v1/token?grant_type=refresh_token',undefined,{refresh_token:refreshToken}));
+  if(!data.refresh_token)throw new FpError(409,'Povezivanje treba ponovno odobriti.');
+  const userId=await this.administrator(data.access_token);return {token:data.access_token,refreshToken:data.refresh_token,userId,seconds:Math.min(data.expires_in,3600)};
  }
  async read(token:string,kind:FpResource,offset:number){
   const spec=fpResources[kind],keys=Object.keys(spec.fields),query=new URLSearchParams({select:keys.join(','),order:'id.asc',limit:'26',offset:String(offset)});

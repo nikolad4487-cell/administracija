@@ -1,24 +1,12 @@
-# Razvojni plan
+# Aktualni redoslijed razvoja — AdmiNova
 
-1. Kreiranje novog projekta.
-2. Centralizirana arhitektura i baza podataka.
-3. Autentifikacija i korisničko sučelje.
-4. Superadministracija i modularni sustav.
-5. CRM i poslovna administracija.
-6. ERP, financije i poslovanje.
-7. Zaposlenici, organizacija i projekti.
-8. Korisnička podrška i portali.
-9. Automatizacija, izvještaji i napredne funkcionalnosti.
-10. Sigurnost, lokalizacija i testiranje.
-11. Integracija FormaPointa.
-12. Završno testiranje i povezivanje domena.
+Promjena korisnikova zahtjeva 2.12.2026.: moduli iz faza **5–9 razvijaju se odmah**, zajedno s izvornim AdmiNova sučeljem FormaPoint funkcija. Broj stare faze više nije razlog odgode. Ugrađivanje postojećeg FormaPoint sučelja nije prihvaćena integracija. Organizacije/projekti imaju vlastita uključivanja, ovlasti i podatke.
 
-Svaka faza zahtijeva implementaciju, automatske funkcionalne i sigurnosne provjere, ispravke, regresiju, ažuriranje dokumentacije i zaseban commit. Blokirana obavezna provjera zaustavlja prijelaz u sljedeću fazu.
-FormaPoint se ne pregledava niti povezuje prije uspješnog završetka faza 1–10. SkoleHR se ne povezuje.
-Faza 2: najprije tenant model i testovi izolacije s dvije sintetičke organizacije; zatim domene, RBAC, moduli, audit i privatna pohrana. Supabase Auth uvoditi u fazi 3 bez javnog stvaranja superadministratora.
-Potpuni kriteriji i funkcionalnosti svake faze nalaze se u docs/REQUIREMENTS.md.
+1. **Cjelina A — izvorni moduli i projektni izvori.** Zajedničke definicije podataka/obrasci, projektna navigacija, pohrana/RLS/revizije, samostalne evidencije modula 5–9, izvještajni pregled, upravljanje ulogama, ključni transakcijski postupci te zamjena FormaPoint iframea izvornim modulima i projektnim povezivanjem s obnovom sesije.
+2. **Cjelina B — potpuni poslovni postupci svih modula.** Dovršiti svaku funkciju iz REQUIREMENTS i svaku izvornu FormaPoint funkciju, uključujući stavke/pakete i planirane cijene, pune promocije, predloške/privole/slanje, SEO, datoteke, financijske izvještaje, komunikaciju, e-poštu i portale. Sama evidencija ili dostupan modul nije dokaz potpunog ERP/CRM toka. Nedovršene funkcije moraju ostati evidentirane i ne smiju dobiti lažni gumb.
+3. **Cjelina C — preostala autentifikacija i centralna administracija.** Preostale obveze iz faza 3/4: recovery dostava/callback, pozivnice i odgovarajuće globalno upravljanje. Ne proglašavati ih završenima zato što postoji projektni modul za uloge.
+4. **Cjelina D — provjera, sigurnost i završetak.** Potpuni usporedni inventar, pozitivne provjere integracije, sigurnost/performance, backup/restore, lokalizacija i završna faza 12. DNS/prijelaz stare administracije samo po posebnom odobrenju.
 
+Svaka cjelina dobiva konkretne implementacije, funkcionalne i sigurnosne testove, dokumentaciju i zasebne commitove. Podcjeline se mogu objavljivati nakon provjere uz jasan opseg; temeljna evidencija ne označava sve funkcionalnosti modula dovršenima. SkoleHR se ne povezuje. Izvorni FormaPoint ostaje zaseban sustav i njegov se repo/baza/DNS ne mijenjaju u ovom nastavku.
 
-1.12.2026.: na naknadni izričit zahtjev „poveži forma point” priprema se izolirani read-only adapter prije dovršetka ranijih faza. To ne zatvara preostale obveze niti mijenja izvorni FormaPoint/SkoleHR. Aktivno povezivanje traži zasebnu SQL pripremu/prijavu/provjeru; vidi FORMAPOINT_INTEGRATION.md.
-
-1.12.2026.: korisnik je izričito zatražio cijelu administraciju s admin.formapoint.online u postojećem projektnom prikazu prije nastavka faze 3. Puni izvorni administratorski prikaz i BFF implementirani su lokalno; migracija 0008 / objava / pozitivan source dohvat ostaju uvjeti aktivacije. Detalji: docs/FORMAPOINT_ADMINISTRATION.md. Preostale faze nisu proglašene dovršenima.
+Detaljni prihvaćeni zahtjevi svih starih faza ostaju u [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md); aktualni status u [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md).

@@ -1,0 +1,45 @@
+# Izvorni AdmiNova moduli — cjelina A
+
+Radna verzija 2.12.2026. **Nije još objavljena; nije tvrdnja da su sve funkcije faza 5–9 završene.** Korisnik je zatražio da moduli imaju prednost pred ostatkom faza. Zbog toga svi moduli dobivaju izvorno sučelje i stvarne temeljne evidencije odmah, a potpuni opseg njihovih naprednih postupaka ostaje zaseban kriterij završetka.
+
+## Arhitektura i opseg
+
+Nema iframea, Vite kopije FormaPointa ni njegovog posebnog radnog prostora. Navigacija, popisi, pretraživanje, unos/uređivanje, arhiva, CSV izvoz i poslovni obrasci koriste zajedničke AdmiNova komponente. Organizacija i projekt biraju se u AdmiNova radnom prostoru. Izvor se bira poslužiteljski, zasebno po projektnom modulu; browser ne bira proizvoljni URL/bazu.
+
+Samostalni moduli koriste privatnu `adminpoint.business_records` pohranu s tipiziranim ugovorima `src/lib/business/catalog.ts`, strogom poslužiteljskom validacijom, organizacijskim/projektnim RLS-om, modularnim read/write ovlastima, nepromjenjivim identitetom, optimističkom revizijom i auditom bez sadržaja. To je zajednička modularna pohrana, ne proizvoljan SQL/JSON editor za korisnika. FormaPoint ostaje vlasnik svojih poslovnih zapisa; lokalne evidencije koje nemaju izvorni ekvivalent ostaju dodatni AdmiNova podaci.
+
+Izvorne evidencije: kontakti/prilike/aktivnosti; skice/predlošci e-pošte; urudžbeni zapisnik; ugovori; prihodi/rashodi; računi/stavke; kontni plan/temeljnice/stavke; katalog/kategorije/varijante; narudžbe/stavke/povijest/datoteke; dobavljači/narudžbenice; skladišne lokacije/promet; sastavnice/stavke/proizvodni nalozi; imovina/servisi; odjeli/zaposlenici/odsutnosti/rad; projekti/zadaci/kalendar; poruke; podrška/odgovori/upiti; članci baze znanja; zahtjevi klijenata/zaposlenika; pravila automatizacije; definicije prilagođenih polja; kuponi/plaćanja/povrati/ponude; stranice/portfolio; newsletter/pretplatnici/kampanje; SEO stranice/članci/recenzije/preusmjeravanja; branding; postavke; adresar i članstva/uloge.
+
+Nadzorna ploča/analitika čitaju stvarne dostupne evidencije i financijske zbrojeve. Revizijski prikaz čita stvarni audit. Brojevi nisu ugrađene demonstracijske statistike. CSV izvozi samo trenutni prikaz i štiti početne znakove tabličnih formula. Nije izvoz cijele baze.
+
+Provedeni i transakcijski testirani postupci: zaštita od zastarjelog spremanja; iste/protuorganizacijske poveznice; uravnoteženo knjiženje i zaključavanje temeljnice/stavki; skladište bez negativne zalihe pri istodobnim izlazima; potvrđivanje ručne uplate s idempotentnim request ID-om i jedinstvenom bankovnom referencom; atomarni utrošak sastavnica/primitak proizvoda; idempotentne obavijesti za dospjele zadatke. Izvorni katalog podupire pakete s očuvanim identitetima, provjerom pripadnosti usluzi i cijenama u centima. Članstva/uloge ograničene su na vlastiti projekt i posljednji upravitelj ne može sam sebi ukinuti pristup.
+
+## Projektna FormaPoint veza i jedna svakodnevna prijava
+
+Jedan upravitelj u Postavke projekta → Povezivanja odobrava postojeći FormaPoint ADMIN račun za taj projekt. Obrazac izričito potvrđuje da ovlašteni članovi projekta koriste vezu u skladu s odvojenim read/write ovlastima modula. To nije migracija korisnika/lozinki niti SSO između dvaju Auth servisa. Nakon postavljanja svakodnevni rad koristi samo AdmiNova prijavu; backend obnavlja izvornu sesiju. Izvorni MFA AAL1 i dalje se odbija, bez zaobilaženja faktora.
+
+Access/refresh tajne šifriraju se AES-256-GCM s obveznim zasebnim `INTEGRATION_ENCRYPTION_KEY` (32 slučajna bajta, base64). Ključ ostaje u serverskoj Vercel varijabli, nikad u GitHubu, SQL-u, browseru ili chatu. Ciphertext je dodatno vezan uz projekt/provider/remote UID. Backup i rotacija ključa trebaju očuvati mogućnost dešifriranja; promjena ključa bez reencrypta traži novo odobrenje veze.
+
+Obnova je serijalizirana po projektu. Izvorni identitet/ADMIN te lokalni račun, članstvo, sesija, host, adapter, uključivanje modula i read/write ovlasti (i prije i nakon izvornog poziva) provjeravaju se poslužiteljski. Jedan source origin nije moguće istodobno povezati na dva projekta. Izvorne poslovne mutacije ne ponavljaju se automatski pri nejasnom odgovoru. Dvije osobe s različitim AdmiNova sesijama imaju različite hashove privremenog prijenosa, iako koriste istu projektnu vezu. Shared connection nije dozvola drugim organizacijama.
+
+Stari osobni source cookie više nije put svakodnevnog rada. Generički REST/RPC browser proxy i stari osobni read-only endpoint više nisu put pristupa; izvorne AdmiNova API rute odabiru fiksne projekcije, polja i postupke. Izlazni podaci izvornih evidencija projiciraju se na ugovor modula (bez worker claim tokena ili nepoznatih dodatnih polja). Novi BFF dodatno provjerava vlasnički modul svake tablice/RPC/Edge operacije, pa izravni URL ne zaobilazi isključeni modul. Datoteke ostaju iza izvornog upload/download/review/naplata pravila. Maksimalno tijelo privremenog multipart prijenosa 22 MiB, dio 3 MiB, kvota 64 MiB i rok 10 min ostaju iz migracije 0008.
+
+## Aktivacija (nakon završnih provjera ove grane)
+
+1. U **AdmiNova** SQL Editoru izvršiti `docs/sql/supabase-native-modules.sql`; to su nove migracije 0009 nadalje, ne ponavljanje izvornog FormaPoint SQL-a. Baza FormaPointa se ne mijenja.
+2. Izvršiti `docs/sql/verify-native-modules.sql`; sve true potvrđuje konfiguraciju i zaštite, ne pozitivnu source prijavu.
+3. Postaviti novu serversku tajnu `INTEGRATION_ENCRYPTION_KEY` u Vercelu za odgovarajuća okruženja. Primjer lokalnog generiranja: `openssl rand -base64 32`; rezultat se unosi samo u Vercel varijablu tipa Secret. Ne koristiti NEXT_PUBLIC prefiks i ne slati vrijednost u chat.
+4. Objaviti provjereni commit, zatim u AdmiNovi otvoriti Povezivanja postojećeg FormaPoint projekta i jednom odobriti source račun.
+5. Potvrditi pozitivan dohvat, obnovu veze i odabrane postupke na dogovorenim testnim zapisima. Automatizirani testovi ne šalju stvarne e-poruke ni plaćanja i ne mijenjaju korisničke podatke izvornika.
+
+Prema izričitom zahtjevu, migracija 0020 uključuje sve dostupne module na postojećem FormaPoint projektu. Samo eksplicitno mapirani moduli koriste FormaPoint izvor; ostali rade s vlastitim AdmiNova evidencijama tog projekta. Za druge organizacije dostupnost ne znači automatsko uključivanje ili dodjelu ovlasti. Uključivanje i ovisnosti ostaju projektni izbor administratora.
+
+## Otvoreni opseg cjeline B
+
+Temeljna evidencija **nije** potpuni opseg ranijih zahtjeva. Posebno još treba provjeriti/dovršiti: puni SMTP/IMAP sandučići i privitci; potpuno fiskalno/računovodstveno izvještavanje i PDF dokumenti; puni paketi/opcije/promocije i svi izvorni FormaPoint pomoćni postupci; javni/personalizirani portali; napredni HR obračuni; uređivač radnih procesa i raspoređeni worker; ugrađivanje prilagođenih polja u ostale obrasce; potpuno prilagodljive ploče/izvještaji; vanjske integracije drugih providera. Podatkovni unos u ta područja ne dokazuje da vanjska usluga ili cijeli proces radi. Funkcije iz FORMAPOINT inventara uspoređuju se prije konačnog zatvaranja integracije.
+
+Cloud pristup source hostovima i dalje nije pozitivno potvrđen. Agent nema vlasnikove FormaPoint vjerodajnice. Nijedna pozitivna source poslovna operacija nije proglašena izvršenom samo zato što je endpoint implementiran.
+
+## Povratak
+
+Prije primjene/objave postojeća objava ostaje nepromijenjena. Nakon nadogradnje isključiti projektnu vezu ili pojedini modul; podaci ostaju u svom vlasničkom sustavu. Stari FormaPoint URL ostaje dostupan, DNS nije mijenjan. Sigurnosne migracije i već izvršene namjerne poslovne promjene ne poništavati destruktivnim DROP-om. Povratak aplikacijskog commita planirati zajedno s aktivnim vezama i migracijskim statusom.

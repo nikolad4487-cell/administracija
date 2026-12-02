@@ -32,6 +32,7 @@ test('full administration and temporary transport preserve tenant, session, quot
    const bundle=(await readFile('docs/sql/supabase-formapoint-administration.sql','utf8')).replace(/^begin;$/m,'').replace(/^commit;$/m,'');
    await tx.unsafe(bundle);await tx.unsafe(bundle);
    const [report]=await tx.unsafe(await readFile('docs/sql/verify-formapoint-administration.sql','utf8'));for(const [key,value] of Object.entries(report))assert.equal(value,true,key);
+   const native=(await readFile('docs/sql/supabase-native-modules.sql','utf8')).replace(/^begin;$/m,'').replace(/^commit;$/m,'');await tx.unsafe(native);await tx.unsafe(native);const [nativeReport]=await tx.unsafe(await readFile('docs/sql/verify-native-modules.sql','utf8'));for(const [key,value] of Object.entries(nativeReport))assert.equal(value,true,key);
   });
   throw Error('rollback_full_fp');
  }).catch(e=>{if(e.message!=='rollback_full_fp')throw e;});}finally{await sql.end();}

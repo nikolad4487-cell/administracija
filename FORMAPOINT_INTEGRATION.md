@@ -1,3 +1,5 @@
+> Korisnik je 2.12.2026. odbio ugrađeno izvorno sučelje. Trenutni smjer su izvorni AdmiNova moduli s projektnom vezom i zasebnim vlasništvom podataka. Nova radna implementacija/aktivacija i otvoreni opseg: [docs/NATIVE_MODULES.md](docs/NATIVE_MODULES.md). Ranija objava i nacrti ispod ostaju povijesni, ne potvrda dovršenosti ovog cilja.
+
 > Aktualni nastavak: **puna administracija implementirana lokalno; nije još produkcijski aktivirana/provjerena**. Aktivacija SQL 0008, opseg svih 27 ruta, sigurnost, testovi i rollback: [docs/FORMAPOINT_ADMINISTRATION.md](docs/FORMAPOINT_ADMINISTRATION.md). Raniji odjeljci niže opisuju inventar i prethodnu read-only objavu.
 
 # FormaPoint — inventar i plan povezivanja

@@ -1,51 +1,46 @@
 # AdmiNova
-Samostalna poslovna platforma. Trenutno se implementira faza 1; nije dovršen ERP/CRM.
+
+Samostalna poslovna aplikacija s organizacijama, projektima, modularnim ovlastima i povezanim vanjskim izvorima. Aktualni prioritet su svi moduli iz ranijih faza 5–9 i FormaPoint funkcije u zajedničkom AdmiNova sučelju.
+
+Radna grana uvodi 35 izvornih poslovnih modula i 68 tipiziranih evidencija, bez iframea i zasebnog FormaPoint UI builda. Temeljne evidencije i ključni postupci nisu potpuni ERP/CRM: napredni procesi i pozitivna provjera izvornog FormaPointa ostaju otvoreni. Točan opseg i aktivacija: [NATIVE_MODULES.md](docs/NATIVE_MODULES.md). Produkcijska main objava još koristi prethodnu verziju dok se ne primijene nove migracije i serverski ključ.
 
 ## Razvoj
-Node.js 24, npm, PostgreSQL 17 za migracije. Koristiti postojeći checkout.
+
+Node.js 24, npm i PostgreSQL 17. Koristiti postojeći checkout.
+
 ```sh
 npm ci --cache /tmp/adminpoint-npm
 cp .env.example .env.local
-# Postaviti DATABASE_URL prema vlastitoj lokalnoj PostgreSQL instanci.
+# Postaviti vlastitu razvojnu bazu i javnu Supabase Auth konfiguraciju.
 npm run db:migrate
 npm run dev
 ```
-Bez DATABASE_URL početna stranica radi, a `/api/v1/health` vraća 503 i `not_configured`.
-Baza bez migracija vraća 503. Migrirana baza vraća 200. To provjerava infrastrukturu, ne sigurnost budućih modula.
+
+Tajne unose se u ignoriranu `.env.local` ili sigurne varijable hostinga. Za projektne vanjske veze potreban je i serverski `INTEGRATION_ENCRYPTION_KEY`; upute su u dokumentu aktivacije. Poslovna baza mora biti migrirana prije objave novog koda. Health bez baze vraća 503; njegova spremnost nije dokaz rada cijelog proizvoda.
 
 ## Provjere
+
 ```sh
 npm test
+# TEST_DATABASE_URL mora biti zasebna testna baza čije ime završava _test.
+npm run test:db
+npm run test:domains
+npm run test:storage
 npm run build
 npm run typecheck
 npm start
-# u drugom terminalu; izostaviti EXPECT_DATABASE za provjeru bez baze
+# U drugom terminalu, uz konfiguriranu testnu bazu:
 EXPECT_DATABASE=ready npm run test:smoke
 ```
-`npm run db:migrate` može se ponoviti. Već primijenjene migracije ne mijenjati.
 
-Vidi ROADMAP.md, DEVELOPMENT_PROGRESS.md, ARCHITECTURE.md i DEPLOYMENT.md.
-Izvorni zahtjev: docs/REQUIREMENTS.md. Produkcija nije objavljena.
+`test:domains` uključuje transakcijske poslovne postupke i projektne ovlasti. `test:db` provjerava stvarni PostgreSQL RLS i ponovljivost SQL bundlea. Source HTTP testovi koriste izričito sintetički transport; ne potvrđuju vlasnikovu živu source prijavu. Skripta `scripts/native-modules-browser.cjs` namijenjena je lokalnoj testnoj bazi i postojećim sintetičkim Auth računima, nikad produkcijskoj poslovnoj bazi.
 
-## Faza 2
-Privatni multi-tenant PostgreSQL model, RLS i kontrolirani operatorski alati su implementirani. Faza još nije završena: stvarni Supabase Auth/Storage i hosting prilagođenih domena nisu validirani.
+Već primijenjene migracije ne mijenjati. Operatorski SQL bundle za postojeći FormaPoint projekt u **AdmiNova bazi** generira `npm run db:export-native`; zatim koristiti [verify-native-modules.sql](docs/sql/verify-native-modules.sql). FormaPoint baza i repo ostaju odvojeni.
 
-```sh
-# Samo zasebna testna baza (ime mora završavati _test)
-DATABASE_URL=... npm run db:migrate
-TEST_DATABASE_URL=... npm run test:db
-# Kontrolirani operator; postojeći Supabase user UUID
-npm run project:bootstrap -- USER_UUID "Organizacija" "Projekt"
-```
-Domene: docs/DOMAINS.md. Projektni read API: `/api/v1/projects`, zahtijeva provjeren Bearer token i eksplicitni CENTRAL_APP_HOSTS ili verificiranu projektnu domenu. Bez prijave vraća 401. Pozitivna provjera zahtijeva sigurno konfiguriran zaseban razvojni Supabase projekt.
+## Dokumentacija
 
+- [Aktualni redoslijed](ROADMAP.md) i [stvarni napredak](DEVELOPMENT_PROGRESS.md).
+- [Prihvaćeni zahtjevi](docs/REQUIREMENTS.md), [arhitektura](ARCHITECTURE.md), [sigurnost](SECURITY.md) i [objava](DEPLOYMENT.md).
+- [Izvorni moduli i projektna veza](docs/NATIVE_MODULES.md), [Storage](docs/STORAGE.md), [autentifikacija](docs/PHASE_3.md) i [domene](docs/DOMAINS.md).
 
-Privatna pohrana faze 2: vidi docs/STORAGE.md. Jedinstvena SQL Editor nadogradnja: docs/sql/supabase-storage-setup.sql (uključuje 0004 i privatne Storage politike). Lokalno testirano; na stvarnom Supabase projektu primjena i end-to-end provjera još nisu potvrđene.
-
-
-Registar modula i osnovni dokumentni UI (objavljeno i testirano): [docs/PHASE_4.md](docs/PHASE_4.md). Inventar FormaPoint funkcionalnosti i budućeg adaptera: [FORMAPOINT_INTEGRATION.md](FORMAPOINT_INTEGRATION.md).
-
-
-FormaPoint read-only povezivanje (pripremljeno; čeka SQL i source prijavu): [upute](FORMAPOINT_INTEGRATION.md). AdmiNova SQL: docs/sql/supabase-formapoint-setup.sql; provjera: docs/sql/verify-supabase-formapoint.sql.
-
-Potpuna FormaPoint administracija (lokalno implementirano, čeka migraciju 0008 i produkcijsku provjeru): [aktivacija i granice](docs/FORMAPOINT_ADMINISTRATION.md). Build automatski reproducibilno instalira i gradi administratorsku integracijsku komponentu; njezini testovi: `npm run test:formapoint-ui`.
+Stariji zapisi o ugrađenoj FormaPoint administraciji opisuju prethodnu objavu. Ona ne zadovoljava naknadni zahtjev za zajedničkim izvornim AdmiNova modulima.

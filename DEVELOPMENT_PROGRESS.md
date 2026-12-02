@@ -8,11 +8,11 @@ Ažurirano: 1.12.2026. Potpuni zahtjevi: docs/REQUIREMENTS.md. Povijesni zapisi:
 | 2 | Centralizirana arhitektura i baza podataka | implementirano i testirano — infrastrukturni opseg |
 | 3 | Autentifikacija i korisničko sučelje | u izradi — sesije, profil i radni prostor objavljeni i testirani |
 | 4 | Superadministracija i modularni sustav | u izradi na korisnikov zahtjev — registar modula i osnovni Dokumenti objavljeni i testirani |
-| 5 | CRM i poslovna administracija | nije započeto |
-| 6 | ERP, financije i poslovanje | nije započeto |
-| 7 | Zaposlenici, organizacija i projekti | nije započeto |
-| 8 | Korisnička podrška i portali | nije započeto |
-| 9 | Automatizacija, izvještaji i napredne funkcionalnosti | nije započeto |
+| 5 | CRM i poslovna administracija | u izradi — izvorne evidencije i postupci cjeline A, puni opseg ostaje otvoren |
+| 6 | ERP, financije i poslovanje | u izradi — izvorne evidencije i postupci cjeline A, puni opseg ostaje otvoren |
+| 7 | Zaposlenici, organizacija i projekti | u izradi — izvorne evidencije i postupci cjeline A, puni opseg ostaje otvoren |
+| 8 | Korisnička podrška i portali | u izradi — izvorne evidencije i postupci cjeline A, puni opseg ostaje otvoren |
+| 9 | Automatizacija, izvještaji i napredne funkcionalnosti | u izradi — izvorne evidencije i postupci cjeline A, puni opseg ostaje otvoren |
 | 10 | Sigurnost, lokalizacija i testiranje | nije započeto |
 | 11 | Integracija FormaPointa | puna administracija objavljena; SQL potvrđen od korisnika, čeka pozitivan source pristup |
 | 12 | Završno testiranje i povezivanje domena | nije započeto |
@@ -119,3 +119,17 @@ Vercel je potvrdio uspješan preview build commita de29806. GitHub CI prošao je
 
 ## Puna administracija objavljena — 2.12.2026.
 Korisnik je potvrdio izvršenje SQL 0008/bundlea i verifikacije (svi true). PR #1 već je spojen na main, merge commit 889b255 uključuje fce6eb4; Vercel i GitHub CI za tu verziju imaju success. Stvarna glavna aplikacija vraća health 200/ready, login 200 i administratorski build /formapoint-ui/index.html 200 uz SAMEORIGIN. Neprijavljeni projektni FormaPoint status i bridge/session vraćaju 401, strani Origin za bridge mutaciju vraća 403. To potvrđuje objavu i negativne zaštite, ne pozitivan vlasnikov source login ili poslovne operacije. Korisnik treba otvoriti postojeći projektni prikaz i povezati postojeći FormaPoint ADMIN račun; izvorna lozinka nije tražena u chatu. Preostala source provjera ostaje uvjet završetka integracije.
+
+
+## Novi prioritet i izvorni moduli — 2.12.2026. (radna grana)
+Korisnik je pojasnio da nije tražio ugrađivanje FormaPoint prikaza, nego izvorne AdmiNova module za svaku organizaciju/projekt, uz sve module iz faza 5–9 odmah prije nastavka ostalih faza. ROADMAP.md sada odražava cjeline A–D. Ranija iframe objava ostaje povijesni zapis i ne zadovoljava taj novi kriterij.
+
+U radnoj verziji uklonjen je iframe, vendorizirani FormaPoint UI i zaseban Vite build. Dodani su tipizirani zajednički native obrasci, navigacija, pohrana/RLS/revizije i projektno razdvojeni izvori, temeljne evidencije svih 35 poslovnih modula, stvarni pregled/analitika/audit i upravljanje ulogama. Kritični procesi za knjiženje, skladište, proizvodnju, potvrđivanje ručne uplate i idempotenciju, pakete, rokove/obavijesti i privatnost portala provjereni su stvarnim PostgreSQL-om. To nije tvrdnja da su sve napredne funkcionalnosti REQUIREMENTS završene. Otvoreni opseg naveden je u docs/NATIVE_MODULES.md.
+
+Projektna FormaPoint veza pohranjuje samo AES-GCM ciphertext tokena, vezan uz projekt/remote UID, i obnavlja se serijalizirano. Jednokratno ju postavlja upravitelj; ovlašteni članovi potom koriste samo AdmiNova prijavu i odvojene modularne ovlasti. Izvorni identitet/ADMIN, host/projekt i lokalne revokacije ostaju provjereni. Izvorne mutacije zadržavaju poslovnu logiku izvornika. Stari browser REST/RPC proxy je zatvoren; datotečni gateway ima dodatnu provjeru vlasničkog modula. Native API bira stroge projekcije i ne izlaže nepoznata/worker polja.
+
+Usporedba ugovora koristi stvarnu shemu iz izoliranog izvornog SQL harness-a; izvornih 462 tvrdnje ponovno su prošle. Izvorni repozitorij nije izmijenjen. Native browser test potvrdio je stvarni CRM unos/izmjenu, konflikt revizije, drugu organizaciju, CSRF, sve osnovne dostupne ekrane i mobilnu navigaciju bez iframea. Source Auth i obnova u novim testovima koriste izričito sintetički transport uz pravu lokalnu bazu; nisu stvarna poslovna provjera izvornika.
+
+Prije nove objave treba primijeniti novi atomski docs/sql/supabase-native-modules.sql (migracije 0009–0020), provjeru verify-native-modules.sql i novu serversku tajnu INTEGRATION_ENCRYPTION_KEY. Postojeći cloud nema Vercel API vjerodajnicu; izravna DB veza iz clouda nije dostupna (EAI_AGAIN). To ne dokazuje blokadu Vercela. Main produkcija još nije promijenjena ovim nastavkom i nema tvrdnje da je novi source pristup provjeren.
+
+Završna lokalna provjera cjeline A: 41 unit, 62 PostgreSQL integracijske, 20 domenskih/poslovnih i 16 Storage provjera prošle su; Next.js build, TypeScript i HTTP smoke također. Chromium je provjerio svih 35 native ekrana, pravi CRM create/update, revision 409, tenant 404, CSRF 403, arhiviranje/povrat i mobilnu navigaciju bez iframea. Source-linked skladište i proizvodnja dodatno su provjereni uz sintetički source transport i stvarnu bazu. Migracija 0020 prema izričitom zahtjevu uključuje sve dostupne module isključivo na postojećem FormaPoint projektu; ne mijenja izvore drugih organizacija. Ovo ostaje priprema, ne produkcijska objava niti završetak cijelog opsega modula.
