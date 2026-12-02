@@ -6,7 +6,9 @@ import { database } from "./database";
 const userSchema = z.object({ id: z.string().uuid() });
 export async function authenticatedUser(request: Request) {
  const token = request.headers.get("authorization");
- if (!token?.match(/^Bearer [A-Za-z0-9._~-]+$/)) return null;
+ // Reject malformed JWTs before contacting Auth, including when its network is unavailable.
+ // Shape alone never authenticates a token; Supabase still verifies every candidate below.
+ if (!token?.match(/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/)) return null;
  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
  if (!url || !key) return null;

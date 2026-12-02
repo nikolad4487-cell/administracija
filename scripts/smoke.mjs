@@ -11,7 +11,8 @@ for (const headers of [{}, {'x-user-id':'00000000-0000-4000-8000-000000000001','
 console.log('Neautenticirani i krivotvoreni zahtjevi za projekte: odbijeni.');
 
 for (const path of ['/api/v1/projects/00000000-0000-4000-8000-000000000001/documents','/api/v1/projects/00000000-0000-4000-8000-000000000001/documents/00000000-0000-4000-8000-000000000002/download']) {
- const response=await fetch(base+path,{method:'POST',headers:{'x-user-id':'forged','x-file-name':'test.txt','content-type':'text/plain'},body:'test'});assert.equal(response.status,401);assert.equal(response.headers.get('cache-control'),'no-store');
+ const response=await fetch(base+path,{method:'POST',headers:{origin:base,'x-user-id':'forged','x-file-name':'test.txt','content-type':'text/plain'},body:'test'});assert.equal(response.status,401);assert.equal(response.headers.get('cache-control'),'no-store');
+ const crossOrigin=await fetch(base+path,{method:'POST',headers:{origin:'https://foreign.example','content-type':'text/plain'},body:'test'});assert.equal(crossOrigin.status,403);
 }
 console.log('Neautenticirani upload i potpisivanje preuzimanja: odbijeni.');
 
