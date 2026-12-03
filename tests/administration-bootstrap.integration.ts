@@ -17,6 +17,8 @@ test('operator SQL assigns confirmed accounts, blocks mailbox, and is repeatable
   await tx`insert into adminpoint.projects(id,organization_id,name) values('cba6b7cd-5090-4576-9f4e-0400c388c6da',${org},'FormaPoint') on conflict do nothing`;
   const script=await readFile('docs/sql/assign-administration-accounts.sql','utf8');
   await tx.unsafe(script);await tx.unsafe(script);
+  const bundle=(await readFile('docs/sql/supabase-administration-roles.sql','utf8')).replace(/^begin;$/m,'').replace(/^commit;$/m,'');
+  await tx.unsafe(bundle);await tx.unsafe(bundle);
   assert.equal((await tx`select count(*)=2 as ok from adminpoint.administrators where user_id in(${a},${b}) and active`)[0].ok,true);
   assert.equal((await tx`select blocked from adminpoint.profiles where id=${info}`)[0].blocked,true);
   await tx`update auth.users set email_confirmed_at=null where id=${a}`;

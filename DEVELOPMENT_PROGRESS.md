@@ -184,3 +184,15 @@ Dodana je operatorska migracija 0025: administrator sustava vrijedi za sve aktiv
 Pripremljena skripta `docs/sql/supabase-administration-roles.sql` dodjeljuje potvrđeni AdmiNova Auth `admin@adminova.online` sustavu i `admin@formapoint.online` organizaciji postojećeg FormaPoint projekta. `info@formapoint.online` blokira u AdmiNovi te opoziva njezina članstva i aplikacijske sesije. Auth provjera i projektno povezivanje dodatno odbijaju poštanski račun; postojeća veza tim računom traži ponovno povezivanje administratorom. WebmailHR i izvorni FormaPoint nisu mijenjani.
 
 Provjera: 53 unit, 64 PostgreSQL, 24 domain/workflow provjere, produkcijski build i TypeScript prošli. Operatorska skripta testirana je s potvrđenim/nepotvrđenim sintetičkim računima i ponovnom primjenom, uz rollback. Produkcijska dodjela još nije potvrđena: izravni PostgreSQL vraća EAI_AGAIN, potrebna je korisnička primjena SQL-a u AdmiNova SQL Editoru. UI ostaje kompatibilan prije migracije.
+
+## Upravljanje projektima administratora sustava — 3.12.2026.
+
+Na početnom pregledu sustavski administrator ima Novi projekt, Uredi, Obriši, prikaz obrisanih projekata i Obnovi. Projekt se kreira uz postojeću ili novu organizaciju; administrator se dodjeljuje postojećem potvrđenom AdmiNova Auth računu prema e-mailu, pri kreiranju ili naknadnom uređivanju. Dodjela je projektna i ne promovira račun u sustavskog/organizacijskog administratora. Organizacija postojećeg projekta ne premješta se zbog odvojenosti poslovnih podataka. Novi projekti počinju kao samostalni, s modulima Pregled, Korisnici i Postavke; ostali moduli uključuju se unutar projekta.
+
+Migracija 0026 dodaje uske SECURITY DEFINER funkcije s provjerom stvarne sustavske dodjele. Nema direktnih tabličnih write grantova ni pristupa organizacijskim administratorima. Središnji API provjerava sesiju, domenu, Origin za cookie mutacije, stroga polja, potvrđeni Auth identitet, blokadu i reviziju. Neuspjela administratorska dodjela poništava cijeli projekt/novu organizaciju. Promjene i dodjele bilježe audit.
+
+Brisanje zahtijeva točan naziv, označuje projekt obrisanim/arhiviranim i ukida pristup modulima te isključuje projektnu vezu. Poslovni podaci ostaju za obnovu; obnovljena veza zahtijeva novo odobrenje. Nema trajnog brisanja poslovnih podataka, Auth računa ili izmjena izvornog FormaPointa/WebmailHR-a/DNS-a.
+
+Provjera: 53 unit, 71 PostgreSQL, 29 domain/API/workflow provjera, Next produkcijski build i TypeScript prošli. Chromium je provjerio stvarnu testnu AdmiNova prijavu, kreiranje organizacije/projekta, administratorsku dodjelu, uređivanje, potvrđeno brisanje, 404 obrisanog projektnog API-ja, obnovu, mobilni prikaz bez horizontalnog prelijevanja i opoziv sustavske dodjele. Svi upisi bili su u lokalnoj odvojenoj testnoj bazi; Auth administrator primatelj bio je sintetički testni zapis.
+
+Produkcija zahtijeva primjenu objedinjene skripte `docs/sql/supabase-administration-roles.sql` (0025–0026 + prethodno dogovorene dodjele). Potrebna su oba potvrđena administratorska računa; njihovo postojanje i SQL primjena nisu potvrđeni.

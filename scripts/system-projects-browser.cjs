@@ -1,0 +1,34 @@
+// Local PostgreSQL + real test Auth B; no production writes or source business calls.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'/tmp/adminova-browser-check/node_modules/playwright');
+const postgres=require('postgres').default,{randomUUID}=require('node:crypto'),assert=require('node:assert/strict');
+const base=process.env.SYSTEM_BROWSER_URL||'http://127.0.0.1:3069';
+if(!['localhost','127.0.0.1'].includes(new URL(base).hostname))throw Error('Local test target required');
+const sql=postgres('postgres://postgres@127.0.0.1:55432/adminpoint_sqleditor_test',{max:1,onnotice:()=>{}});
+const fixture=require('../tests/support/live-storage-fixture.json').fixtures.find(f=>f.label==='B');
+const assignment=randomUUID(),manager=randomUUID(),suffix=randomUUID().slice(0,8),orgName='System browser TEST '+suffix,projectName='Project browser TEST '+suffix,email='manager-'+suffix+'@example.invalid';
+let browser,context,authTableCreated=false,authSchemaCreated=false,stage='setup',page;
+(async()=>{try{
+ const [hasAuth]=await sql`select to_regclass('auth.users') is not null as yes`;
+ if(!hasAuth.yes){authSchemaCreated=!(await sql`select exists(select 1 from pg_namespace where nspname='auth') as yes`)[0].yes;await sql`create schema if not exists auth`;await sql`create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz)`;authTableCreated=true;}
+ await sql`insert into auth.users values(${manager},${email},now())`;
+ await sql`insert into adminpoint.administrators(id,user_id,organization_id) values(${assignment},${fixture.user},null)`;
+ browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ context=await browser.newContext({viewport:{width:1440,height:1000}});page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ stage='login';await page.goto(base+'/login');await page.getByLabel('E-mail adresa').fill(process.env.SUPABASE_TEST_USER_B_EMAIL);await page.getByLabel('Lozinka',{exact:true}).fill(process.env.SUPABASE_TEST_USER_B_PASSWORD);await page.getByRole('button',{name:'Prijavi se',exact:true}).click();await page.waitForURL('**/workspace');
+ stage='create organization and project';await page.getByRole('button',{name:'Novi projekt',exact:true}).click();await page.getByLabel('Organizacija',{exact:true}).selectOption('new');await page.getByLabel('Naziv nove organizacije',{exact:true}).fill(orgName);await page.getByLabel('Naziv projekta',{exact:true}).fill(projectName);await page.getByLabel('Opis projekta',{exact:true}).fill('Synthetic browser check');await page.getByLabel('Dodaj administratora projekta (e-mail)',{exact:true}).fill(email);await page.getByRole('button',{name:'Spremi projekt',exact:true}).click();
+ let card=page.locator('.managed-project').filter({has:page.getByRole('heading',{name:projectName,exact:true})});await card.waitFor();await card.getByText('Administratori: '+email,{exact:true}).waitFor();
+ const [created]=await sql`select id from adminpoint.projects where name=${projectName}`;assert.ok(created);
+ stage='edit project';await card.getByRole('button',{name:'Uredi projekt '+projectName,exact:true}).click();assert.equal(await page.getByLabel('Organizacija',{exact:true}).isDisabled(),true);await page.getByLabel('Naziv projekta',{exact:true}).fill(projectName+' edited');await page.getByRole('button',{name:'Spremi projekt',exact:true}).click();card=page.locator('.managed-project').filter({has:page.getByRole('heading',{name:projectName+' edited',exact:true})});await card.waitFor();await page.screenshot({path:'/tmp/adminova-system-projects-desktop.png',fullPage:true});
+ stage='delete confirmation and restore';await card.getByRole('button',{name:'Obriši projekt '+projectName+' edited',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Potvrdi brisanje projekta',exact:true}).isDisabled(),true);await page.getByLabel('Za potvrdu upišite naziv projekta',{exact:true}).fill(projectName+' edited');await page.getByRole('button',{name:'Potvrdi brisanje projekta',exact:true}).click();await card.waitFor({state:'hidden'});
+ assert.equal((await context.request.get(base+'/api/v1/projects/'+created.id+'/business?resource=contacts')).status(),404);
+ await page.getByLabel('Prikaži obrisane projekte',{exact:true}).check();await card.waitFor();await card.getByRole('button',{name:'Obnovi projekt',exact:true}).click();await card.getByRole('link',{name:'Otvori projekt',exact:true}).waitFor();
+ stage='mobile layout';await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Novi projekt',exact:true}).click();await page.getByLabel('Organizacija',{exact:true}).selectOption('new');await page.getByLabel('Naziv nove organizacije',{exact:true}).fill(orgName);await page.screenshot({path:'/tmp/adminova-system-projects-mobile.png',fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);await page.getByRole('button',{name:'Odustani',exact:true}).click();
+ stage='role removal';await sql`delete from adminpoint.administrators where id=${assignment}`;await page.reload();assert.equal(await page.getByRole('button',{name:'Novi projekt',exact:true}).count(),0);assert.equal((await context.request.get(base+'/api/system/projects')).status(),403);assert.deepEqual(errors,[]);
+ console.log('System project browser passed: real login, new organization/project, administrator assignment, edit, confirmed delete, denied deleted API, restore, mobile layout, role revocation.');
+ }catch(error){console.log('System project browser failed at '+stage+': '+String(error.message).slice(0,220));if(page)await page.screenshot({path:'/tmp/adminova-system-projects-failure.png',fullPage:true}).catch(()=>{});process.exitCode=1;}
+ finally{if(context)await context.close();if(browser)await browser.close();try{await sql.begin(async tx=>{
+  const projects=await tx`select p.id from adminpoint.projects p join adminpoint.organizations o on o.id=p.organization_id where o.name=${orgName}`;const ids=projects.map(p=>p.id);
+  if(ids.length){for(const table of ['enabled_modules','memberships','role_permissions','roles','audit_logs'])await tx`delete from ${tx('adminpoint.'+table)} where project_id in ${tx(ids)}`;await tx`delete from adminpoint.projects where id in ${tx(ids)}`;}
+  await tx`delete from adminpoint.organizations where name=${orgName}`;await tx`delete from adminpoint.administrators where id=${assignment}`;await tx`delete from adminpoint.profiles where id=${manager}`;await tx`delete from auth.users where id=${manager}`;if(authTableCreated)await tx`drop table auth.users`;if(authSchemaCreated)await tx`drop schema auth`;
+ });}catch{console.log('Local synthetic fixture cleanup requires follow-up.');process.exitCode=1;}await sql.end();}
+})();

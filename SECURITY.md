@@ -1,3 +1,9 @@
+## Središnje upravljanje projektima — 3.12.2026.
+
+Migracija 0026 uvodi funkcije za čitanje organizacija/projekata i transakcijsko kreiranje, uređivanje, dodjelu projektnog administratora, brisanje i obnovu. Svaka provjerava aktivnu sustavsku dodjelu i neblokirani profil; organizacijske/projektne uloge ne dobivaju te ovlasti. Funkcije imaju fiksni search_path, PUBLIC nema izvršavanje i nema dodatnih direktnih tabličnih write grantova. API prihvaća samo središnju domenu, pouzdanu Auth sesiju, stroge podatke te Origin za cookie mutacije. Projektne administratorske dodjele provjeravaju potvrđeni Auth račun, mailbox zabranu i blokadu. Atomarna transakcija i revizije sprječavaju djelomično kreiranje i prepisivanje tuđih promjena. Organizacija postojećeg projekta ostaje nepromjenjiva.
+
+Brisanje je obnovljivo: status archived i deleted_at, bez fizičkog uklanjanja poslovnih podataka. Takav projekt više nije dostupan poslovnim RLS politikama; projektna veza se isključuje i ne uključuje automatski obnovom. Audit ne sadrži lozinke, tokene ni korisničko tijelo zahtjeva. SQL aktivacija u produkciji još nije potvrđena.
+
 ## Administratorske razine — 3.12.2026.
 
 Migracija 0025 odvaja operatorske sustavske/organizacijske dodjele od projektnih uloga. Aplikacijska DB uloga nema INSERT/UPDATE/DELETE ovlasti nad tim dodjelama, uključujući prijavljenog administratora. RLS temeljna funkcija provjerava aktivan profil, točan organizacijski/projektni par, aktivan projekt i poznatu dozvolu. Aktivacija modula i ograničenje domene ostaju obvezni. Dodjela se veže uz potvrđeni Auth UUID operatorskom skriptom, nikad samostalno prema e-mailu ili korisničkim metapodacima. Poštanska adresa info@formapoint.online odbija se na provjerenom Auth identitetu; operatorska aktivacija dodatno blokira profil i opoziva sesije/članstva. Izvorni poštanski sustav ostaje nepromijenjen. Produkcijska SQL primjena još nije potvrđena.

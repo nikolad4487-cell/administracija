@@ -6,7 +6,7 @@ import {redirect,notFound,unstable_rethrow} from 'next/navigation';
 import {REFRESH_COOKIE} from '@/lib/server/login-security';
 import {cookieIdentity} from '@/lib/server/cookie-identity';
 import {withTenant} from '@/lib/server/tenant';
-import {scopedProjects} from '@/lib/server/project-scope';
+import {scopedProjects,requestScope} from '@/lib/server/project-scope';
 import Workspace from './workspace';
 export const dynamic='force-dynamic';
 async function loadWorkspace({searchParams}:{searchParams:Promise<{project?:string;view?:string}>}){
@@ -36,7 +36,7 @@ async function loadWorkspace({searchParams}:{searchParams:Promise<{project?:stri
   if(['formapoint','connections'].includes(view||'')&&!canReadFormapoint)notFound();
   if(view&&nativeModuleCodes.includes(view)){const [gate]=selected?await tx`select adminpoint.business_allowed(${selected.organization_id},${selected.id},${view}) as readable`:[];if(!gate?.readable)notFound();}
   const events=await tx`select id,kind,created_at from adminpoint.auth_events where user_id=${identity.id} order by created_at desc limit 10`;
-  return {projects,selected,projectOpened:!!projectId,initialTab:(view==='formapoint'?(modules.some(m=>m.code==='dashboard')?'dashboard':'connections'):view)||(projectId?'project':'overview'),canReadDocuments,canReadFormapoint,canManageProject:!!projectRights?.manage,profile:{...profile,administrativeRole},organizations,modules,events};
+  return {projects,selected,projectOpened:!!projectId,initialTab:(view==='formapoint'?(modules.some(m=>m.code==='dashboard')?'dashboard':'connections'):view)||(projectId?'project':'overview'),canReadDocuments,canReadFormapoint,canManageProject:!!projectRights?.manage,canManageSystem:requestScope(request).central&&administrativeRoles.some(r=>r.organization_id===null),profile:{...profile,administrativeRole},organizations,modules,events};
  });
  return <Workspace data={JSON.parse(JSON.stringify(data))}/>;
 }
