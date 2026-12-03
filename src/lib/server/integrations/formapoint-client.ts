@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {administrationIdentityAllowed} from '../administration-policy';
 import configuration from './formapoint-public.json';
 import {fpResources,remoteUser,hasSourceMfa,type FpResource} from './formapoint-policy';
 export class FpError extends Error{constructor(public status:number,message:string,public reason?:'connection_required'){super(message);}}
@@ -22,7 +23,9 @@ export class FormapointClient{
   try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw new FpError(503,'Format odgovora izvora nije podržan.');}
  }
  async administrator(token:string){
-  const user=remoteUser.parse(await this.request('/auth/v1/user',token));
+  const verifiedUser=await this.request('/auth/v1/user',token);
+  if(!administrationIdentityAllowed(verifiedUser.email))throw new FpError(403,'Poslovni poštanski račun nema pristup administraciji. Povežite administratorski račun.');
+  const user=remoteUser.parse(verifiedUser);
   if(!hasSourceMfa(user,token))throw new FpError(403,'FormaPoint račun zahtijeva MFA. Povezivanje tog računa još nije podržano.');
   const query=new URLSearchParams({select:'role',user_id:'eq.'+user.id,role:'eq.ADMIN',limit:'1'});
   const roles=z.array(z.object({role:z.literal('ADMIN')})).max(1).parse(await this.request('/rest/v1/user_roles?'+query,token));

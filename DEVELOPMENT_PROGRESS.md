@@ -176,3 +176,11 @@ Nepostavljena FormaPoint veza ima strojni connection_required razlog i onboardin
 Navigacija objavljena na main commitom 4c6897442bb37f4a7457388af630d43fa3750de3; GitHub CI i Vercel Production deployment BKQpq6Xez3JmLkQ6ut34k4YZDMBo imaju success. Stvarni produkcijski test sintetičkim računom prošao je horizontalni/kontekstualni SSR prikaz, osobni profil preko URL-a, vlastite obavijesti, 404 za tuđi FormaPoint projekt i CSRF 403. Nije bilo source zahtjeva ni korisničkih poslovnih upisa.
 
 Nakon spremanja ključa i nove objave korisnik je kroz vlastiti FormaPoint administratorski račun prijavio status „Projektna veza je uključena. Ovlašteni članovi ovog projekta rade kroz AdmiNova module.” To je korisnička potvrda konfigurirane veze; agent nije preuzimao lozinku, ključ ili vlasnikovu sesiju. Ne predstavlja neovisnu potvrdu svih source poslovnih operacija. Napredni opseg iz REQUIREMENTS i dalje ostaje otvoren.
+
+## Administratorske razine — 3.12.2026.
+
+Dodana je operatorska migracija 0025: administrator sustava vrijedi za sve aktivne projekte, administrator organizacije samo za dodijeljenu organizaciju. Dodjele su privatne i projektne uloge ih ne mogu mijenjati; blokirani profili, neaktivni projekti i isključeni moduli ostaju zaštićeni. Radni prostor prikazuje stvarnu razinu ovlasti. Nema automatskog promoviranja po e-mailu.
+
+Pripremljena skripta `docs/sql/supabase-administration-roles.sql` dodjeljuje potvrđeni AdmiNova Auth `admin@adminova.online` sustavu i `admin@formapoint.online` organizaciji postojećeg FormaPoint projekta. `info@formapoint.online` blokira u AdmiNovi te opoziva njezina članstva i aplikacijske sesije. Auth provjera i projektno povezivanje dodatno odbijaju poštanski račun; postojeća veza tim računom traži ponovno povezivanje administratorom. WebmailHR i izvorni FormaPoint nisu mijenjani.
+
+Provjera: 53 unit, 64 PostgreSQL, 24 domain/workflow provjere, produkcijski build i TypeScript prošli. Operatorska skripta testirana je s potvrđenim/nepotvrđenim sintetičkim računima i ponovnom primjenom, uz rollback. Produkcijska dodjela još nije potvrđena: izravni PostgreSQL vraća EAI_AGAIN, potrebna je korisnička primjena SQL-a u AdmiNova SQL Editoru. UI ostaje kompatibilan prije migracije.

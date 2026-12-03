@@ -4,6 +4,7 @@ import {withTenant} from '../tenant';
 import {sealConnection,openConnection,connectionKeyReady} from './connection-crypto';
 import {FormapointClient,FpError} from './formapoint-client';
 import {fpHash} from './formapoint-context';
+import {administrationIdentityAllowed} from '../administration-policy';
 const credentials=z.object({access:z.string().min(1),refresh:z.string().min(1),expires:z.number().int().positive()});
 const aad=(project:string,user:string)=>'adminova:formapoint:'+project+':'+user;
 type Context={id:string;project:string;sid:string};
@@ -23,6 +24,7 @@ export async function savedConnection(ctx:Context,minValidityMs=60000){
  });
 }
 export async function configureConnection(ctx:Context,email:string,password:string){
+ if(!administrationIdentityAllowed(email))throw new FpError(403,'Za FormaPoint povezivanje koristite admin@formapoint.online. Adresa info@ služi za poslovnu poštu.');
  if(!connectionKeyReady())throw new FpError(503,'Administrator treba postaviti INTEGRATION_ENCRYPTION_KEY na poslužitelju prije projektnog povezivanja.');
  const client=new FormapointClient(),connected=await client.connect(email,password);if(!connected.refreshToken){await client.disconnect(connected.token).catch(()=>{});throw new FpError(409,'Izvor nije omogućio trajno povezivanje.');}
  let saved=false;try{

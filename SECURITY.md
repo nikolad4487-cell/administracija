@@ -1,3 +1,7 @@
+## Administratorske razine — 3.12.2026.
+
+Migracija 0025 odvaja operatorske sustavske/organizacijske dodjele od projektnih uloga. Aplikacijska DB uloga nema INSERT/UPDATE/DELETE ovlasti nad tim dodjelama, uključujući prijavljenog administratora. RLS temeljna funkcija provjerava aktivan profil, točan organizacijski/projektni par, aktivan projekt i poznatu dozvolu. Aktivacija modula i ograničenje domene ostaju obvezni. Dodjela se veže uz potvrđeni Auth UUID operatorskom skriptom, nikad samostalno prema e-mailu ili korisničkim metapodacima. Poštanska adresa info@formapoint.online odbija se na provjerenom Auth identitetu; operatorska aktivacija dodatno blokira profil i opoziva sesije/članstva. Izvorni poštanski sustav ostaje nepromijenjen. Produkcijska SQL primjena još nije potvrđena.
+
 > Aktualizacija 2.12.2026.: nova radna grana koristi izvorne AdmiNova module; stariji opisi iframea i osobnog source cookieja niže povijesni su. Native verzija objavljena je 2.12.2026. nakon izričitog korisnikova zahtjeva; osnovne produkcijske Auth/tenant/API zaštite potvrđene su sintetičkim računom. Potpuna sigurnosna revizija i pozitivni source E2E nisu završeni.
 
 ## Izvorni moduli i projektne veze

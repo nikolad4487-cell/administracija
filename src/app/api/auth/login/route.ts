@@ -5,6 +5,7 @@ import {sessionAllowed,mfaSatisfied} from '@/lib/server/session-policy';
 import {withTenant} from '@/lib/server/tenant';
 import {sessionSchema,setSession,pendingMfa} from '@/lib/server/session-cookies';
 import {sameOrigin} from '@/lib/server/login-security';
+import {administrationIdentityAllowed} from '@/lib/server/administration-policy';
 export const dynamic='force-dynamic';
 export async function POST(request:Request) {
  const headers={'Cache-Control':'no-store'};
@@ -28,6 +29,7 @@ export async function POST(request:Request) {
   if(response.status>=500)return fail('Usluga prijave trenutačno nije dostupna.',503);
   if(!response.ok)return fail(response.status===429?'Previše pokušaja. Pokušajte kasnije.':'E-mail ili lozinka nisu ispravni, ili račun nije potvrđen.',response.status===429?429:401);
   const provider=await response.json();
+  if(!administrationIdentityAllowed(provider.user?.email))return fail('Ova adresa služi za poslovnu poštu. Za administraciju koristite administratorski račun.',403);
   const session=sessionSchema.parse(provider);
   if(!mfaSatisfied(provider.user,session.access_token)){
    const profile=await withTenant(session.user.id,async tx=>{await tx`insert into adminpoint.profiles(id,display_name) values(${session.user.id},'Korisnik') on conflict(id) do nothing`;const [p]=await tx`select sessions_revoked_before from adminpoint.profiles where id=${session.user.id}`;return p;});

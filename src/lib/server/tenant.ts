@@ -3,6 +3,7 @@ import postgres from "postgres";
 import { z } from "zod";
 import {sessionAllowed,tokenSessionId,mfaSatisfied} from "./session-policy";
 import { database } from "./database";
+import {administrationIdentityAllowed} from './administration-policy';
 const userSchema = z.object({ id: z.string().uuid() });
 export async function authenticatedUser(request: Request) {
  const token = request.headers.get("authorization");
@@ -17,6 +18,7 @@ export async function authenticatedUser(request: Request) {
  const response = await fetch(endpoint, { headers: { authorization: token, apikey: key }, cache: 'no-store', signal: AbortSignal.timeout(5000), redirect: 'error' });
  if (!response.ok) return null;
  const provider=await response.json();
+ if(!administrationIdentityAllowed(provider.email))return null;
  if(!mfaSatisfied(provider,token.slice(7)))return null;
  const result = userSchema.safeParse(provider);
  if(!result.success)return null;
