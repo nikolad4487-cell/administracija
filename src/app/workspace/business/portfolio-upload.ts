@@ -1,8 +1,16 @@
+import {uploadSourceFile} from './source-upload';
 import {transferPortfolioFile} from '@/lib/business/portfolio-transfer';
 export async function uploadPortfolio(projectId:string,file:File,title:string,description:string,onProgress:(sent:number,total:number)=>void,signal:AbortSignal){
  const endpoint=`/api/v1/projects/${projectId}/portfolio/uploads`;
- const call=async(body:object,abort?:AbortSignal)=>{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort});const value=await response.json();if(!response.ok)throw Error(value.error||'Portfolio prijenos nije potvrđen.');return value;};
- const cap=await call({action:'start',name:file.name,size:file.size,title,description});
+ const call=async(body:object,abort?:AbortSignal)=>{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort});const value=await response.json();if(!response.ok)throw Object.assign(Error(value.error||'Portfolio prijenos nije potvrđen.'),{code:value.code});return value;};
+ let cap;
+ try{cap=await call({action:'start',name:file.name,size:file.size,title,description});}
+ catch(error){
+  if(!(error instanceof Error)||!('code' in error)||error.code!=='portfolio_upgrade_required'||file.size>20*1024*1024)throw error;
+  if(signal.aborted)throw new DOMException('Prijenos je otkazan.','AbortError');
+  const form=new FormData();form.set('action','portfolio-upload');form.set('file',file);form.set('title',title);form.set('description',description);
+  const response=await uploadSourceFile(projectId,'/functions/v1/admin-tools',form,signal),result=await response.json();if(!response.ok)throw Error(result.error||'Prijenos nije potvrđen.');onProgress(file.size,file.size);return result;
+ }
  let transferred=false;
  try{await transferPortfolioFile(file,cap,onProgress,signal);transferred=true;return await call({action:'complete',ticket:cap.ticket},signal);}
  catch(error){

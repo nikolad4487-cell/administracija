@@ -27,6 +27,8 @@ export async function portfolioUploads(request:Request,project:string){
   const body=command.parse(await boundedJson(request,65536)),ctx=await fullContext(request,project),client=new FormapointClient();
   await adminAudit(ctx,'POST.portfolio_upload.started');
   if(body.action==='start'){
+   const health=z.object({portfolio_resumable:z.boolean().optional(),portfolio_max_bytes:z.number().optional()}).parse(await client.portfolio(ctx.sourceToken,{action:'health'}));
+   if(!health.portfolio_resumable||!health.portfolio_max_bytes||health.portfolio_max_bytes<body.size)return businessJson({error:'Prijenosi Portfolija do 1 GB čekaju aktivaciju FormaPoint nadogradnje.',code:'portfolio_upgrade_required'},503);
    const cap=capability.parse(await client.portfolio(ctx.sourceToken,{action:'portfolio-upload-start',name:body.name,size:body.size,title:body.title,description:body.description}));
    try{await current(ctx,request);}catch(error){await client.portfolio(ctx.sourceToken,{action:'portfolio-upload-cancel',upload_id:cap.uploadId}).catch(()=>{});throw error;}
    const ticket=sealConnection({uploadId:cap.uploadId,connectionId:ctx.connectionId,remoteUser:ctx.registry.remote_user_id,size:body.size,expires:Date.now()+2*60*60*1000},aad(ctx));
