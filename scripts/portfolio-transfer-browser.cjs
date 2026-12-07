@@ -1,0 +1,27 @@
+// Real Chromium + tus-js-client; Storage responses are explicit synthetic protocol fixtures.
+const {createServer}=require('node:http'),assert=require('node:assert/strict');
+const {build}=require('esbuild'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'/tmp/adminova-browser-check/node_modules/playwright');
+(async()=>{let browser,server;const operations=[];let metadataBytes=0;try{
+ const compiled=await build({stdin:{contents:"import {uploadPortfolio} from './src/app/workspace/business/portfolio-upload';window.transfer=uploadPortfolio;",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'browser',format:'iife',write:false});
+ server=createServer(async(req,res)=>{if(req.url.startsWith('/api/')){const parts=[];for await(const part of req)parts.push(part);const bytes=Buffer.concat(parts);metadataBytes+=bytes.length;const body=JSON.parse(bytes.toString());operations.push(body.action);res.setHeader('Content-Type','application/json');res.end(JSON.stringify(body.action==='start'?{endpoint:'https://heseilggogbtmqeuwlku.supabase.co/storage/v1/upload/resumable',path:'11111111-1111-4111-8111-111111111111.zip',token:'OBJECT_ONLY',ticket:'OPAQUE_TICKET'}:{ok:true,id:'22222222-2222-4222-8222-222222222222'}));return;}res.setHeader('Content-Security-Policy',"default-src 'self';script-src 'self';connect-src 'self' https://heseilggogbtmqeuwlku.supabase.co/storage/v1/upload/;");res.setHeader('Content-Type',req.url==='/test.js'?'application/javascript':'text/html');res.end(req.url==='/test.js'?compiled.outputFiles[0].text:'<!doctype html><script src="/test.js"></script>');});
+ await new Promise(resolve=>server.listen(3073,'127.0.0.1',resolve));browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage();
+ const source='https://heseilggogbtmqeuwlku.supabase.co',endpoint=source+'/storage/v1/upload/resumable',path='11111111-1111-4111-8111-111111111111.zip';let offset=0,heads=0,patches=0,interrupted=false,mode='resume',cancelled=0;const progress=[];
+ await page.route(source+'/storage/v1/upload/**',async route=>{const r=route.request(),method=r.method(),h=r.headers(),headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,PATCH,HEAD,DELETE,OPTIONS','Access-Control-Expose-Headers':'Location,Upload-Offset,Upload-Length,Tus-Resumable','Tus-Resumable':'1.0.0'};
+  if(method==='OPTIONS'){await route.fulfill({status:204,headers});return;}
+  assert.equal(h['x-signature'],'OBJECT_ONLY');assert.equal(h.authorization,undefined);
+  if(method==='POST'){assert.equal(Number(h['upload-length']),32*1024*1024);assert.ok(h['upload-metadata'].includes('objectName '));await route.fulfill({status:201,headers:{...headers,Location:endpoint+'/fixture', 'Upload-Offset':'0'}});return;}
+  if(method==='HEAD'){heads++;await route.fulfill({status:200,headers:{...headers,'Upload-Offset':String(offset),'Upload-Length':String(32*1024*1024)}});return;}
+  if(method==='DELETE'){cancelled++;await route.fulfill({status:204,headers});return;}
+  assert.equal(method,'PATCH');assert.equal(Number(h['upload-offset']),offset);const bytes=r.postDataBuffer();assert.ok(bytes.length<=6*1024*1024);assert.ok(bytes.every(b=>b===7));patches++;
+  if(mode==='cancel'){void page.evaluate(()=>window.abortTransfer());await new Promise(resolve=>setTimeout(resolve,150));await route.fulfill({status:204,headers:{...headers,'Upload-Offset':String(offset)}}).catch(()=>{});return;}
+  offset+=bytes.length;if(!interrupted){interrupted=true;await route.abort('failed');return;}
+  await route.fulfill({status:204,headers:{...headers,'Upload-Offset':String(offset)}});
+ });
+ await page.goto('http://127.0.0.1:3073');await page.waitForFunction(()=>typeof window.transfer==='function');await page.exposeFunction('recordProgress',(sent,total)=>progress.push([sent,total]));
+ const run=()=>page.evaluate(async cap=>{const controller=new AbortController();window.abortTransfer=()=>controller.abort();const part=new Uint8Array(1024*1024).fill(7),file=new File(Array(32).fill(part),'large.zip');try{await window.transfer('fixture-project',file,'Large portfolio','Synthetic large file description',(sent,total)=>window.recordProgress(sent,total),controller.signal);return {ok:true};}catch(e){return {ok:false,name:e.name};}},{endpoint,path,token:'OBJECT_ONLY'});
+ assert.deepEqual(await run(),{ok:true});assert.equal(offset,32*1024*1024);assert.ok(heads>=1&&patches>=6);assert.ok(progress.length>1);assert.equal(progress.at(-1)[0],32*1024*1024);
+ mode='cancel';offset=0;assert.deepEqual(await run(),{ok:false,name:'AbortError'});await page.waitForTimeout(200);assert.ok(cancelled>=1);assert.deepEqual(operations,['start','complete','start','cancel']);assert.ok(metadataBytes<10000);
+ assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.includes('tus'))),false);
+ console.log('Chromium TUS passed: 32 MiB streamed in <=6 MiB parts, lost acknowledgement resumed with HEAD without duplicate bytes, progress, cancellation, CSP, object-only capability, metadata-only application calls, finalization/cancellation and no persisted token. This is a synthetic Storage endpoint, not a live 1 GB upload.');
+ }catch(error){console.log('Portfolio browser check failed: '+String(error.stack).slice(0,800));process.exitCode=1;}finally{if(browser)await browser.close();if(server)await new Promise(resolve=>server.close(resolve));}
+})();

@@ -200,3 +200,9 @@ Produkcija zahtijeva primjenu objedinjene skripte `docs/sql/supabase-administrat
 ## Portfolio — sve vrste datoteka, 7.12.2026.
 
 AdmiNova Portfolio obrazac više ne traži samo PDF i jasno prikazuje 20 MiB. Na izričit korisnikov zahtjev pripremljena je i potrebna uska FormaPoint promjena: upload handler za sve formate, privatni Storage MIME upgrade i prisilno preuzimanje. Izvorna promjena je u draft PR-u https://github.com/nikolad4487-cell/formapoint/pull/4; ostali source moduli/računi/DNS nisu mijenjani. Status karantene i prava objave ostaju obvezni. Detalji i stvarna provjera: docs/PORTFOLIO_FILES.md. Produkcijska backend aktivacija čeka pristupni token ili korisničku primjenu paketa; prihvat non-PDF datoteka na produkciji još nije potvrđen.
+
+## Portfolio do 1 GB — nastavak zahtjeva 7.12.2026.
+
+Novi Portfolio klijent koristi izravni TUS prijenos u dijelovima od najviše 6 MiB, uz napredak, ponovno povezivanje i otkazivanje. Ograničenje je 1 GB (1024 MiB), a narudžbe ostaju na 20 MiB. Metapodatkovni API izdaje objektno odobrenje i šifriranu potvrdu vezanu uz lokalnu sesiju/projekt; Source provjerava stvarnu veličinu i transakcijski potvrđuje jedan karantenski zapis. Nema gigabajtnog proxyja, Edge arrayBuffera ili spremanja u AdmiNova bytea redove.
+
+Pripremljena je dodatna FormaPoint migracija 0030, idempotentan objedinjeni SQL 0029–0030, izvorne funkcije i paket. Aktivacija na produkciji i globalni Storage limit i dalje čekaju pristupni token/korisničku konfiguraciju. Testovi i njihove granice navedeni su u docs/PORTFOLIO_FILES.md; browser test prenosi 32 MiB preko sintetičkog TUS endpointa, a ne 1 GB u produkciju.

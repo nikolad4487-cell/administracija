@@ -46,6 +46,7 @@ export class FormapointClient{
   // Project only explicit columns even if upstream returns additional fields.
   return {title:spec.title,columns:spec.fields,rows:rows.slice(0,25).map(row=>Object.fromEntries(keys.map(key=>[key,row[key]??null]))),nextOffset:rows.length>25&&offset+25<=10000?offset+25:null};
  }
+ async portfolio(token:string,body:object){return this.request('/functions/v1/admin-tools',token,body);}
  async disconnect(token:string){
   const url=new URL('/auth/v1/logout?scope=local',configuration.url);
   const r=await this.transport(url,{method:'POST',headers:{apikey:configuration.publishableKey,authorization:'Bearer '+token},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});return r.ok;
