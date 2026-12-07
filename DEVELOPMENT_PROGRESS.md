@@ -214,3 +214,7 @@ Korisnik je potvrdio primjenu SQL paketa, ali nema spremljen deployment access t
 Korisnik je dostavio izvor addEventListener greške: chrome.storage/chrome.runtime i tui-image-editor selektor potvrđuju kod Chrome proširenja. U AdmiNova kod nije dodan lažni DOM element niti izmjena tog proširenja. Svježi Chromium nema aplikacijske pageerror greške.
 
 Provjera: 54 unit, 29 API/domain provjera i Next produkcijski build/TypeScript. Stvarni Next cookie tok sa stvarnim sintetičkim Auth B računom i lokalnim PostgreSQL-om te eksplicitno sintetičkim Source HTTP-om potvrđuje readiness GET bez Origin, jasnu aktivacijsku poruku, izostanak loših non-PDF POST-ova, kompatibilan PDF, favicon 200 i nula app pageerrors. TUS protokolni test i dalje prenosi 32 MiB preko sintetičkog Storagea. To nije potvrda produkcijskog Source uploada ili objave backend funkcija.
+
+## Portfolio aktiviran uz limit 50 MiB — 7.12.2026.
+
+Korisnik je odabrao 50 MB nakon što je Supabase odbio 1 GB s HTTP 402; naplata/paket nisu mijenjani. Globalni limit potvrđen je kao 52428800 bajta, a klijent, metadata API i Edge koriste isti limit. Objavljene su samo FormaPoint funkcije admin-tools i portfolio-download (v2 ACTIVE), uz sigurnosne kopije i usporedbu objavljenog izvora. Read-only provjera potvrđuje SQL evidenciju, početni/završni RPC i privatni bucket bez MIME ograničenja. Povijesni DB/bucket strop 1 GB nije efektivni upload limit. Stvarni poslovni upload nije neovisno izveden; detalji provjere u docs/PORTFOLIO_FILES.md. Ovaj zapis zamjenjuje raniji status čekanja aktivacije.

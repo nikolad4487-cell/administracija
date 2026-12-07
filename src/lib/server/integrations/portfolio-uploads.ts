@@ -8,7 +8,7 @@ import {connectionStillEnabled} from './project-connection';
 import {fpRegistry} from './formapoint-context';
 import {sealConnection,openConnection} from './connection-crypto';
 import {FormapointClient,FpError} from './formapoint-client';
-const maximum=1024*1024*1024;
+const maximum=50*1024*1024;
 const command=z.discriminatedUnion('action',[
  z.object({action:z.literal('start'),name:z.string().min(1).max(1024),size:z.number().int().min(1).max(maximum),title:z.string().trim().min(3).max(150),description:z.string().trim().min(10).max(10000)}).strict(),
  z.object({action:z.enum(['complete','cancel']),ticket:z.string().min(10).max(8000)}).strict()
@@ -31,7 +31,7 @@ export async function portfolioUploads(request:Request,project:string){
   await adminAudit(ctx,'POST.portfolio_upload.started');
   if(body.action==='start'){
    const health=await readiness(client,ctx.sourceToken);
-   if(!health.portfolio_resumable||!health.portfolio_max_bytes||health.portfolio_max_bytes<body.size)return businessJson({error:'Prijenosi Portfolija do 1 GB čekaju aktivaciju FormaPoint nadogradnje.',code:'portfolio_upgrade_required'},503);
+   if(!health.portfolio_resumable||!health.portfolio_max_bytes||health.portfolio_max_bytes<body.size)return businessJson({error:'Prijenosi Portfolija do 50 MB čekaju aktivaciju FormaPoint nadogradnje.',code:'portfolio_upgrade_required'},503);
    const cap=capability.parse(await client.portfolio(ctx.sourceToken,{action:'portfolio-upload-start',name:body.name,size:body.size,title:body.title,description:body.description}));
    try{await current(ctx,request);}catch(error){await client.portfolio(ctx.sourceToken,{action:'portfolio-upload-cancel',upload_id:cap.uploadId}).catch(()=>{});throw error;}
    const ticket=sealConnection({uploadId:cap.uploadId,connectionId:ctx.connectionId,remoteUser:ctx.registry.remote_user_id,size:body.size,expires:Date.now()+2*60*60*1000},aad(ctx));
