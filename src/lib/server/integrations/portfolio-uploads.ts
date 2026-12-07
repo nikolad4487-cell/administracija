@@ -16,18 +16,21 @@ const command=z.discriminatedUnion('action',[
 const capability=z.object({uploadId:z.uuid(),path:z.string().regex(/^[a-f0-9-]{36}(\.[a-z0-9]{1,16})?$/),token:z.string().min(1).max(10000),endpoint:z.literal('https://heseilggogbtmqeuwlku.supabase.co/storage/v1/upload/resumable')});
 const ticketSchema=z.object({uploadId:z.uuid(),connectionId:z.uuid(),remoteUser:z.uuid(),size:z.number().int().min(1).max(maximum),expires:z.number().int()});
 const aad=(ctx:FullContext)=>'adminova:portfolio:'+ctx.project+':'+ctx.id+':'+ctx.sid;
+async function contentContext(request:Request,project:string){const ctx=await moduleContext(request,project,'content',!['GET','HEAD'].includes(request.method));if(!ctx.project.canWrite)throw new FpError(404,'Nemate pravo prijenosa u Portfolio.');return ctx;}
 async function current(ctx:FullContext,request:Request){
- await sourceGuard(ctx,request);await moduleContext(request,ctx.project,'content',true);
+ await sourceGuard(ctx,request);await contentContext(request,ctx.project);
  if(!await connectionStillEnabled(ctx,ctx.connectionId)||!await fpRegistry(ctx,ctx.registryToken))throw new FpError(403,'Projektna veza više nije dostupna.');
 }
+async function readiness(client:FormapointClient,token:string){return z.object({portfolio_resumable:z.boolean().optional(),portfolio_max_bytes:z.number().int().min(0).optional()}).parse(await client.portfolio(token,{action:'health'}));}
 export async function portfolioUploads(request:Request,project:string){
  try{
-  const local=await moduleContext(request,project,'content',true);
+  const local=await contentContext(request,project);
   if(local.project.provider!=='formapoint')throw new FpError(404,'Portfolio prijenos nije dostupan za ovaj izvor.');
-  const body=command.parse(await boundedJson(request,65536)),ctx=await fullContext(request,project),client=new FormapointClient();
+  const reading=['GET','HEAD'].includes(request.method),body=reading?null:command.parse(await boundedJson(request,65536)),ctx=await fullContext(request,project),client=new FormapointClient();
+  if(!body){const health=await readiness(client,ctx.sourceToken);await current(ctx,request);const ready=!!health.portfolio_resumable&&!!health.portfolio_max_bytes;return businessJson({ready,maxBytes:ready?Math.min(maximum,health.portfolio_max_bytes!):0,legacyMaxBytes:20*1024*1024});}
   await adminAudit(ctx,'POST.portfolio_upload.started');
   if(body.action==='start'){
-   const health=z.object({portfolio_resumable:z.boolean().optional(),portfolio_max_bytes:z.number().optional()}).parse(await client.portfolio(ctx.sourceToken,{action:'health'}));
+   const health=await readiness(client,ctx.sourceToken);
    if(!health.portfolio_resumable||!health.portfolio_max_bytes||health.portfolio_max_bytes<body.size)return businessJson({error:'Prijenosi Portfolija do 1 GB čekaju aktivaciju FormaPoint nadogradnje.',code:'portfolio_upgrade_required'},503);
    const cap=capability.parse(await client.portfolio(ctx.sourceToken,{action:'portfolio-upload-start',name:body.name,size:body.size,title:body.title,description:body.description}));
    try{await current(ctx,request);}catch(error){await client.portfolio(ctx.sourceToken,{action:'portfolio-upload-cancel',upload_id:cap.uploadId}).catch(()=>{});throw error;}

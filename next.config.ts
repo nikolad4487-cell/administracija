@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
  poweredByHeader: false,
  agentRules: false,
- async redirects() { return [{source:"/formapoint-ui/:path*",destination:"/workspace",permanent:false}]; },
+ async redirects() { return [{source:"/favicon.ico",destination:"/icon.svg",permanent:true},{source:"/formapoint-ui/:path*",destination:"/workspace",permanent:false}]; },
  async headers() { return [{ source: "/:path*", headers: [
  { key: "X-Content-Type-Options", value: "nosniff" },
  { key: "X-Frame-Options", value: "DENY" },

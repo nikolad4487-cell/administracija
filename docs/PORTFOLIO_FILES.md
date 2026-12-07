@@ -18,7 +18,7 @@ CSP dopušta isključivo dodani poznati Source Storage upload put; poslovni REST
 2. Pokrenuti cijeli ažurirani SQL paket 0029 + 0030. Ne pokretati u AdmiNova bazi. Četiri rezultata trebaju biti true.
 3. Objaviti `admin-tools` i `portfolio-download` sa svim novim zajedničkim datotekama pomoću `scripts/deploy-portfolio.mjs`. Ostale funkcije se ne objavljuju.
 
-AdmiNova koristi postojeći INTEGRATION_ENCRYPTION_KEY i ne traži novu migraciju svoje baze. Paket i izvorni kod su pripremljeni, ali produkcijska Source SQL/funkcijska aktivacija i globalni Storage limit nisu potvrđeni: pristupni token nije dostupan. Objava obrasca nije potvrda stvarnog produkcijskog prijenosa od 1 GB.
+AdmiNova koristi postojeći INTEGRATION_ENCRYPTION_KEY i ne traži novu migraciju svoje baze. Korisnik je potvrdio primjenu SQL paketa. Objava Source funkcija i globalni Storage limit još nisu neovisno potvrđeni: pristupni token za objavu nije dostupan. Objava obrasca nije potvrda stvarnog produkcijskog prijenosa od 1 GB.
 
 ## Provjera
 
@@ -27,3 +27,9 @@ AdmiNova: 54 unit, 29 domain/API/workflow provjera uključujući stvarni Postgre
 Izvor: 74 Vitest, 21 Deno test sa 68 koraka, 471 izolirana PostgreSQL provjera, Deno/TypeScript provjera i produkcijska izgradnja. SQL paket primijenjen je dvaput u izoliranom testu. Chromium je prenio 32 MiB preko eksplicitno sintetičkog TUS endpointa, simulirao izgubljenu potvrdu dijela i nastavak s HEAD bez dupliciranih bajtova, provjerio napredak/otkazivanje i potvrdio da su aplikacijski HTTP zahtjevi sadržavali samo metapodatke. Nije izveden stvarni produkcijski upload od 1 GB.
 
 Kompatibilnost pri aktivaciji: start najprije provjerava Source capability signal i SQL evidenciju. Ako novi backend još nije aktivan, samo datoteke do 20 MiB koriste prethodni privatni prijenos; postojeći PDF prijenosi ostaju dostupni. Veće datoteke ne prelaze na gigabajtni proxy nego dobivaju jasnu poruku da nadogradnja čeka aktivaciju. Browser test pokriva oba slučaja.
+
+## Provjera dostupnosti i dijagnostika
+
+GET na isti portfolio/uploads URL vraća ready/maxBytes/legacyMaxBytes bez promjene stanja prijenosa. Provjerava sesiju/projekt/content.write; cookie čitanje ne traži mutacijski Origin. Klijent provjerava dostupnost prije POST-a i unaprijed objašnjava aktivaciju. Sam POST zadržava 503 i code=portfolio_upgrade_required ako se Source status promijeni između provjere i početka. Kad backend nije aktivan, kompatibilan mali PDF provjerava se po prvih pet bajtova; ne-PDF ne ide na stari PDF-only endpoint i ne proizvodi dodatni 400. SQL potvrda korisnika zabilježena je, ali Source deploy i globalni Storage limit nisu neovisno potvrđeni.
+
+Greška s tui-image-editor/chrome.storage/chrome.runtime iz dostavljenog stack izvora pripada Chrome proširenju, ne ovoj aplikaciji. Izolirani stvarni Chromium/Next cookie test nema pageerrors. Ikona i favicon redirect provjereni su kao 200/image/svg+xml.
