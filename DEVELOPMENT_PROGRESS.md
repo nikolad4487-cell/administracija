@@ -196,3 +196,7 @@ Brisanje zahtijeva točan naziv, označuje projekt obrisanim/arhiviranim i ukida
 Provjera: 53 unit, 71 PostgreSQL, 29 domain/API/workflow provjera, Next produkcijski build i TypeScript prošli. Chromium je provjerio stvarnu testnu AdmiNova prijavu, kreiranje organizacije/projekta, administratorsku dodjelu, uređivanje, potvrđeno brisanje, 404 obrisanog projektnog API-ja, obnovu, mobilni prikaz bez horizontalnog prelijevanja i opoziv sustavske dodjele. Svi upisi bili su u lokalnoj odvojenoj testnoj bazi; Auth administrator primatelj bio je sintetički testni zapis.
 
 Produkcija zahtijeva primjenu objedinjene skripte `docs/sql/supabase-administration-roles.sql` (0025–0026 + prethodno dogovorene dodjele). Potrebna su oba potvrđena administratorska računa; njihovo postojanje i SQL primjena nisu potvrđeni.
+
+## Portfolio — sve vrste datoteka, 7.12.2026.
+
+AdmiNova Portfolio obrazac više ne traži samo PDF i jasno prikazuje 20 MiB. Na izričit korisnikov zahtjev pripremljena je i potrebna uska FormaPoint promjena: upload handler za sve formate, privatni Storage MIME upgrade i prisilno preuzimanje. Izvorna promjena je u draft PR-u https://github.com/nikolad4487-cell/formapoint/pull/4; ostali source moduli/računi/DNS nisu mijenjani. Status karantene i prava objave ostaju obvezni. Detalji i stvarna provjera: docs/PORTFOLIO_FILES.md. Produkcijska backend aktivacija čeka pristupni token ili korisničku primjenu paketa; prihvat non-PDF datoteka na produkciji još nije potvrđen.
