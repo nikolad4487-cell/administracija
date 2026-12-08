@@ -85,6 +85,7 @@
     "personal_promotion_summary",
     "preview_payment_processing",
     "price_schedule_health",
+    "publish_portfolio_batch",
     "promotion_new_subscribers_ready",
     "quote_payment_pricing",
     "refresh_service_prices",
@@ -119,3 +120,4 @@
     "indexnow"
   ]
 }
+
