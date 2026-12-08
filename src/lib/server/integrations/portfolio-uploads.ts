@@ -13,7 +13,7 @@ const command=z.discriminatedUnion('action',[
  z.object({action:z.literal('start'),name:z.string().min(1).max(1024),size:z.number().int().min(1).max(maximum),title:z.string().trim().min(3).max(150),description:z.string().trim().min(10).max(10000)}).strict(),
  z.object({action:z.enum(['complete','cancel']),ticket:z.string().min(10).max(8000)}).strict()
 ]);
-const capability=z.object({uploadId:z.uuid(),path:z.string().regex(/^[a-f0-9-]{36}(\.[a-z0-9]{1,16})?$/),token:z.string().min(1).max(10000),endpoint:z.literal('https://heseilggogbtmqeuwlku.supabase.co/storage/v1/upload/resumable')});
+const capability=z.object({uploadId:z.uuid(),path:z.string().regex(/^[a-f0-9-]{36}(\.[a-z0-9]{1,16})?$/),token:z.string().min(1).max(10000),endpoint:z.literal('https://heseilggogbtmqeuwlku.storage.supabase.co/storage/v1/upload/resumable')});
 const ticketSchema=z.object({uploadId:z.uuid(),connectionId:z.uuid(),remoteUser:z.uuid(),size:z.number().int().min(1).max(maximum),expires:z.number().int()});
 const aad=(ctx:FullContext)=>'adminova:portfolio:'+ctx.project+':'+ctx.id+':'+ctx.sid;
 async function contentContext(request:Request,project:string){const ctx=await moduleContext(request,project,'content',!['GET','HEAD'].includes(request.method));if(!ctx.project.canWrite)throw new FpError(404,'Nemate pravo prijenosa u Portfolio.');return ctx;}
@@ -46,3 +46,4 @@ export async function portfolioUploads(request:Request,project:string){
   return businessJson(body.action==='complete'?z.object({ok:z.literal(true),id:z.uuid()}).parse(result):{ok:true});
  }catch(error){return businessFailure(error);}
 }
+
