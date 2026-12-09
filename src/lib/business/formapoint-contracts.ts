@@ -1,5 +1,6 @@
 import type {Resource} from './catalog';
 // Canonical module fields are translated by the provider, not copied into another business database.
+export const FORMAPOINT_LEGAL_PAGE_SLUGS=['uvjeti-koristenja','pravila-privatnosti','kolacici','otkazivanje-i-povrati','prigovori'] as const;
 export const sourceAliases:Record<string,Record<string,string>>={orders:{name:'title',client_id:'user_id',due_on:'due_at'},pages:{name:'title'},portfolio:{name:'title'},seo_pages:{name:'title'},tickets:{description:'body'}};
 export function formapointResource(resource:Resource):Resource{
  let result:Resource={...resource,fields:resource.fields.map(f=>({...f}))};

@@ -5,7 +5,7 @@ import {InputError} from '../request-json';
 import {requestIdentity} from '../request-identity';
 import {withTenant} from '../tenant';
 import {scopedProject} from '../project-scope';
-import {formapointResource,sourceAliases} from '../../business/formapoint-contracts';
+import {formapointResource,sourceAliases,FORMAPOINT_LEGAL_PAGE_SLUGS} from '../../business/formapoint-contracts';
 import {resourceByCode,type Resource} from '../../business/catalog';
 import {parseRecord} from '../../business/validation';
 import {FpError} from '../integrations/formapoint-client';
@@ -74,7 +74,7 @@ export async function validateRelations(tx:postgres.TransactionSql,project:strin
  for(const [field,parentResource] of [['journal_id','journals'],['invoice_id','invoices']] as const){if(data[field]){const [parent]=await tx`select data from adminpoint.business_records where id=${String(data[field])} and project_id=${project} and resource=${parentResource}`;if(parent&&['izdan','plaćen','storniran','proknjiženo'].includes(parent.data.status))throw new FpError(409,'Stavke izdanog dokumenta su zaključane.');}}
 }
 export async function mutateRecord(request:Request,project:string,body:unknown):Promise<{ok:boolean;id?:string;revision?:number}>{
- const input=z.object({resource:z.string(),action:z.enum(['create','update','archive','restore']),id:z.union([z.uuid(),z.literal('true')]).optional(),revision:z.number().int().positive().optional(),data:z.record(z.string(),z.unknown()).optional()}).strict().parse(body);
+ const input=z.object({resource:z.string(),action:z.enum(['create','update','archive','restore']),id:z.union([z.uuid(),z.literal('true')]).optional(),revision:z.number().int().positive().optional(),legalPublicationConfirmed:z.boolean().optional(),data:z.record(z.string(),z.unknown()).optional()}).strict().parse(body);
  const ctx=await businessContext(request,project,input.resource,true),spec=ctx.resource;
  const source=ctx.project.provider==='formapoint';if(source&&input.action==='restore')throw new FpError(409,'Izvor upravlja vlastitim pravilima uklanjanja i povratka zapisa.');
  if(!source&&input.id)z.uuid().parse(input.id);
@@ -85,6 +85,10 @@ export async function mutateRecord(request:Request,project:string,body:unknown):
  if(source){
   if(input.action==='archive'){const [ref]=await withTenant(ctx.identity.id,tx=>tx`select adminpoint.business_reference_in_use(${project},${spec.code},${input.id!}::uuid) as used`);if(ref?.used)throw new FpError(409,'Zapis koriste drugi moduli u AdmiNovi. Umjesto uklanjanja isključite njegovu aktivnost.');}
   const remote=await fullContext(request,project);let method='POST',path='/rest/v1/'+spec.source,payload:unknown=sourceData(spec,data);
+  if(spec.code==='pages'&&FORMAPOINT_LEGAL_PAGE_SLUGS.includes(String(data.slug||'') as typeof FORMAPOINT_LEGAL_PAGE_SLUGS[number])&&data.published){
+   if(!input.legalPublicationConfirmed)throw new FpError(409,'Za objavu ove pravne stranice potvrdite izričito odobrenje administratora.');
+   payload={...(payload as Record<string,unknown>),approved_by:remote.registry.remote_user_id};
+  }
   if(input.action==='update'){method='PATCH';path+='?id=eq.'+(spec.singleton?'true':input.id);}
   if(input.action==='archive'){
    if(spec.code==='services'||spec.code==='categories'){path='/rest/v1/rpc/'+(spec.code==='services'?'admin_delete_service':'admin_delete_category');payload=spec.code==='services'?{p_service:input.id}:{p_category:input.id};}

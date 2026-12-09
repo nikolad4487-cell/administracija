@@ -535,6 +535,10 @@
     "set_discount_banner": [
       "p_id",
       "p_enabled"
+    ],
+    "publish_portfolio_batch": [
+      "p_ids",
+      "p_reason"
     ]
   }
 }
