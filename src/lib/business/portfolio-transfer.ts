@@ -14,7 +14,7 @@ export function transferPortfolioFile(file:File,capability:PortfolioCapability,o
    endpoint:capability.endpoint,chunkSize:PORTFOLIO_CHUNK_SIZE,uploadSize:file.size,
    retryDelays:[0,1000,3000,5000,10000],removeFingerprintOnSuccess:true,storeFingerprintForResuming:false,
    headers:{'x-signature':capability.token},metadata:{bucketName:'portfolio-files',objectName:capability.path,contentType:fileContentType(file),cacheControl:'3600'},
-   onBeforeRequest:request=>{const url=new URL(request.getURL());if(url.origin!==origin||url.pathname!=='/storage/v1/upload/resumable/sign'||url.username||url.password)throw Error('Neispravna adresa prijenosa.');},
+   onBeforeRequest:request=>{const url=new URL(request.getURL()),signedEndpoint='/storage/v1/upload/resumable/sign',sessionPath='/storage/v1/upload/resumable/';if(url.origin!==origin||(url.pathname!==signedEndpoint&&!url.pathname.startsWith(sessionPath))||url.username||url.password)throw Error('Neispravna adresa prijenosa.');},
    onProgress,onError:()=>done(Error('Prijenos je prekinut nakon ponovnih pokušaja. Pokušajte ponovno.')),onSuccess:()=>done()
   });
   function cancel(){void upload.abort(true).catch(()=>{});done(new DOMException('Prijenos je otkazan.','AbortError'));}
