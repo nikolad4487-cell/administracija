@@ -1,7 +1,30 @@
-import { ArrowUpRight, Blocks, ShieldCheck, Database, Layers3 } from "lucide-react";
-const foundations = [
- { icon: Layers3, title: "Samostalna platforma", text: "Vlastita aplikacija i verzionirani API. Bez povezivanja s vanjskim poslovnim sustavima." },
- { icon: Database, title: "Temelj podataka", text: "Organizacije, projekti i ovlasti s PostgreSQL izolacijom podataka. Privatna pohrana je u fazi provjere." },
- { icon: ShieldCheck, title: "Sigurnost od početka", text: "Provjera konfiguracije, sigurnosna HTTP zaglavlja i zapisi pogrešaka bez osjetljivih podataka." }
+import { ArrowRight, Blocks, FolderKanban, LockKeyhole, Puzzle } from "lucide-react";
+
+const features = [
+  { icon: FolderKanban, title: "Organizacije i projekti", text: "Pristupite projektima i poslovnim evidencijama dostupnima vašoj organizaciji." },
+  { icon: Puzzle, title: "Moduli prema potrebama", text: "U radnom prostoru otvorite aktivirane module i dokumente za odabrani projekt." },
+  { icon: LockKeyhole, title: "Pristup prema ovlastima", text: "Sadržaj i radnje ovise o vašem članstvu, ulozi i uključenim modulima." },
 ];
-export default function Home() { return <div className="shell"><aside><a className="brand" href="/" aria-label="AdmiNova početna"><Blocks size={28}/><span>AdmiNova</span></a><div className="workspace">SAMOSTALNA PLATFORMA<br/><strong>Razvojni prostor</strong></div><nav aria-label="Glavna navigacija"><a className="selected" href="/">Pregled platforme</a><a href="/login">Prijava korisnika</a><a href="/api/v1/health">Provjera spremnosti <ArrowUpRight size={16}/></a></nav><p className="aside-note">Poslovni moduli postaju dostupni nakon implementacije, provjere ovlasti i testiranja.</p></aside><main><header><span>Radni prostor / Pregled</span><span className="badge">Faza 2 · Izolacija podataka</span></header><section className="hero"><p className="eyebrow">ADMINOVA</p><h1>Jedno mjesto.<br/><em>Cijelo poslovanje.</em></h1><p className="intro">Gradimo neovisnu platformu za organizacije, ljude i poslovne procese. Ovdje počinje njezin razvoj.</p><a className="button" href="/api/v1/health">Provjeri spremnost sustava <ArrowUpRight size={18}/></a></section><section aria-labelledby="foundations"><div className="section-title"><h2 id="foundations">Temelji platforme</h2><span>Razvoj infrastrukture</span></div><div className="cards">{foundations.map(({icon: Icon,title,text})=><article key={title}><Icon size={25}/><h3>{title}</h3><p>{text}</p></article>)}</div></section><section className="notice"><span className="dot"/><div><h2>Poslovni prostor još nije aktiviran</h2><p>Prijavno sučelje i poslovni moduli uvode se u sljedećim fazama. Ovaj pregled ne sadrži ogledne poslovne statistike.</p></div></section><footer>AdmiNova <span>Neovisno. Modularno. Postupno provjereno.</span></footer></main></div>; }
+
+export default function Home() {
+  return <div className="shell">
+    <aside>
+      <a className="brand" href="/" aria-label="AdmiNova početna"><Blocks size={28}/><span>AdmiNova</span></a>
+      <div className="workspace">ADMINOVA<br/><strong>Poslovni prostor</strong></div>
+      <nav aria-label="Glavna navigacija"><a className="selected" href="/" aria-current="page">Početna</a><a href="/login">Prijava</a><a href="/workspace">Radni prostor <ArrowRight size={16}/></a></nav>
+      <p className="aside-note">Dostupnost projekata i modula ovisi o vašim ovlastima.</p>
+    </aside>
+    <main id="main-content">
+      <header><span>AdmiNova / Početna</span><a href="/login">Prijava</a></header>
+      <section className="hero" aria-labelledby="home-title">
+        <p className="eyebrow">VAŠ POSLOVNI PROSTOR</p>
+        <h1 id="home-title">Poslovanje na <em>jednom mjestu.</em></h1>
+        <p className="intro">Organizacije, projekti i dostupni poslovni moduli u zajedničkom radnom prostoru. Prijavite se kako biste nastavili s radom.</p>
+        <div className="home-actions"><a className="button" href="/login">Prijavite se <ArrowRight size={18}/></a><a className="home-secondary" href="/workspace">Otvori radni prostor <ArrowRight size={18}/></a></div>
+      </section>
+      <section aria-labelledby="features-title"><div className="section-title"><h2 id="features-title">Prostor prilagođen vašem radu</h2></div><div className="cards">{features.map(({icon: Icon,title,text})=><article key={title}><Icon size={25} aria-hidden="true"/><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+      <section className="notice"><span className="dot"/><div><h2>Vaš projekt, vaše ovlasti</h2><p>Nakon prijave odaberite projekt. Prikazani sadržaj ovisi o aktiviranim modulima i dodijeljenim ovlastima.</p></div></section>
+      <footer>AdmiNova <span>Organizacije · Projekti · Poslovni moduli</span></footer>
+    </main>
+  </div>;
+}

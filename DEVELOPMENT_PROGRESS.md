@@ -218,3 +218,11 @@ Provjera: 54 unit, 29 API/domain provjera i Next produkcijski build/TypeScript. 
 ## Portfolio aktiviran uz limit 50 MiB — 7.12.2026.
 
 Korisnik je odabrao 50 MB nakon što je Supabase odbio 1 GB s HTTP 402; naplata/paket nisu mijenjani. Globalni limit potvrđen je kao 52428800 bajta, a klijent, metadata API i Edge koriste isti limit. Objavljene su samo FormaPoint funkcije admin-tools i portfolio-download (v2 ACTIVE), uz sigurnosne kopije i usporedbu objavljenog izvora. Read-only provjera potvrđuje SQL evidenciju, početni/završni RPC i privatni bucket bez MIME ograničenja. Povijesni DB/bucket strop 1 GB nije efektivni upload limit. Stvarni poslovni upload nije neovisno izveden; detalji provjere u docs/PORTFOLIO_FILES.md. Ovaj zapis zamjenjuje raniji status čekanja aktivacije.
+
+## Pregled početne stranice i produkcije — 30.12.2026.
+
+Uklonjen je zastarjeli opis faze 2 i neaktivne prijave; početna stranica vodi na postojeću prijavu i radni prostor te opisuje projektne module i ovlasti bez izmišljenih podataka. Lokalno su prošli 54 unit testa, TypeScript, produkcijski build, HTTP provjera početne i prijavne stranice te preusmjeravanje neprijavljenog radnog prostora. Chromium provjera širina 375, 768 i 1440 px nije našla horizontalno prelijevanje. To nije cjelovita revizija obrazaca, pristupačnosti ili svih modula.
+
+Ranije navedena adresa administracija-seven.vercel.app vraća DEPLOYMENT_NOT_FOUND; admin.formapoint.online vraća FormaPoint HTML i ne potvrđuje AdmiNova health. Vercel popis navodi noviji READY produkcijski deployment bez Git metapodataka i prethodni deployment za 74db303; njihova funkcionalna istovjetnost nije potvrđena. Produkcija ovom promjenom nije zamijenjena.
+
+Portfolio: pregledani su objektni potpis, x-signature, TUS endpoint i dovršavanje; dosadašnji testovi koriste sintetički transport. Uzrok prijavljenog stvarnog HTTP 400 nije potvrđen, kao ni stvarni prijenos i dovršavanje. Nije izmijenjena sigurnost niti se tvrdi da je problem riješen. Naziv share-modal.js nije pronađen u pregledanim izvornim stablima AdmiNove i FormaPointa; bez prijavljenog stacka ili reprodukcije nije moguće potvrditi koje ga proširenje ili drugi izvor učitava. Preostali opseg modula i zahtjeva ostaje otvoren prema dokumentaciji.
